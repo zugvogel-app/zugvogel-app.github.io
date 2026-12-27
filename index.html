@@ -420,6 +420,12 @@ details[open] summary .ch{transform:rotate(180deg)}
 .opt b{display:block;font-size:17px}
 .opt>span>span{font-size:14px;color:var(--muted)}
 .obfoot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:24px}
+.obart{width:100%;max-width:420px;margin:auto;overflow:visible}
+.obart path{fill:none;stroke-width:2.5;stroke-linecap:round}.obart .p0{stroke:var(--line)}.obart .p1{stroke:var(--ink);stroke-dasharray:1;animation:obdraw 1.8s cubic-bezier(.4,0,.2,1) both}
+.obart circle{fill:var(--ink)}.obart .now{fill:var(--accent)}.obart text{font-size:13px;fill:var(--muted);font-weight:500}
+@keyframes obdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (max-width:360px){.seg button{padding-left:4px;padding-right:4px;font-size:13px;min-width:0}}
+@media (prefers-reduced-motion:reduce){.obart .p1{animation:none}}
 .logo{width:64px;height:64px;border-radius:20px;background:var(--ink);display:grid;place-items:center}
 .logo svg{width:34px;height:34px;stroke:var(--bg);fill:none;stroke-width:2;stroke-linejoin:round}
 
@@ -918,48 +924,7 @@ const LICTYPES={
   IR:{l:'Instrumentenflug (IR)',exp:true}, NVFR:{l:'Nachtflug (NVFR)',exp:false}, LPE:{l:'Sprachvermerk Englisch',exp:true,lab:'Level, z. B. 4'},
   FI:{l:'Fluglehrer (FI)',exp:true}, FUNK:{l:'Flugfunkzeugnis',exp:false}};
 
-/* ================= Beispiel-Fotos (generiert) ================= */
-function makePhoto(seed){
-  const pal=[['#5f8fd6','#c9dcf3','#e9b07a','#55624a'],['#203a6b','#e88a5a','#f6c38f','#2c3326'],['#7fa7d9','#eaf1fa','#ffffff','#6b7d55'],['#4a6fa8','#b6c9e6','#f2d3a6','#3b4733']][seed%4];
-  const c=document.createElement('canvas'); c.width=900; c.height=1200; const g=c.getContext('2d');
-  const sky=g.createLinearGradient(0,0,0,760); sky.addColorStop(0,pal[0]); sky.addColorStop(1,pal[1]); g.fillStyle=sky; g.fillRect(0,0,900,1200);
-  const sun=g.createRadialGradient(620,560,10,620,560,380); sun.addColorStop(0,pal[2]); sun.addColorStop(1,'rgba(0,0,0,0)'); g.globalAlpha=.75; g.fillStyle=sun; g.fillRect(0,0,900,1200); g.globalAlpha=1;
-  let r=seed*9301+49297; const rnd=()=>((r=(r*9301+49297)%233280)/233280);
-  g.filter='blur(18px)'; for(let i=0;i<9;i++){ g.fillStyle=`rgba(255,255,255,${.25+rnd()*.35})`; g.beginPath(); g.ellipse(rnd()*900,120+rnd()*480,120+rnd()*180,30+rnd()*40,0,0,7); g.fill(); } g.filter='none';
-  g.fillStyle=pal[3]; g.beginPath(); g.moveTo(0,760); for(let x=0;x<=900;x+=60) g.lineTo(x,740+Math.sin(x/120+seed)*18); g.lineTo(900,1200); g.lineTo(0,1200); g.fill();
-  g.fillStyle='rgba(30,30,32,.85)'; g.beginPath(); g.moveTo(420,770); g.lineTo(480,770); g.lineTo(760,1200); g.lineTo(140,1200); g.fill();
-  g.strokeStyle='rgba(255,255,255,.9)'; g.lineWidth=6; g.setLineDash([40,40]); g.beginPath(); g.moveTo(450,790); g.lineTo(450,1200); g.stroke(); g.setLineDash([]);
-  if(seed%2===0){ g.fillStyle='rgba(15,15,18,.92)'; g.beginPath(); g.moveTo(0,1040); g.quadraticCurveTo(420,980,900,1010); g.lineTo(900,1200); g.lineTo(0,1200); g.fill(); }
-  try{ return c.toDataURL('image/jpeg',.72); }catch(e){ return ''; }
-}
-
-/* ================= Beispieldaten ================= */
 const pad2=n=>String(n).padStart(2,'0');
-function sampleData(){
-  const ac=[{reg:'D-EKIA',type:'Cessna 172S',photo:''},{reg:'D-EMHS',type:'Piper PA-28-161',photo:''},{reg:'HB-SGN',type:'Diamond DA40 NG',photo:''}];
-  let cnt=1204.3;
-  const rows=[
-    ['2026-09-14','D-EKIA','EDMO','EDMO',[],'DUAL',80,6,'Platzrunden, Seitenwind von links'],
-    ['2026-09-16','D-EKIA','EDMO','EDMO',[],'DUAL',68,5,'Anflugkonfiguration geübt'],
-    ['2026-09-21','D-EMHS','EDMO','EDMO',[['EDMA','TGO',2]],'DUAL',104,1,'Erster Überlandflug nach Augsburg'],
-    ['2026-09-28','D-EKIA','EDMO','EDMO',[],'DUAL',62,4,'Notverfahren'],
-    ['2026-10-03','D-EKIA','EDMO','EDMO',[],'SPIC',44,3,'Platzrunden allein'],
-    ['2026-10-09','D-EMHS','EDMO','EDMO',[['EDMA','FS',1]],'DUAL',118,1,'Navigation mit Karte und Kompass'],
-    ['2026-10-14','D-EKIA','EDMO','EDMO',[],'SPIC',56,4,'Platzrunden allein, Wind 8 kt'],
-    ['2026-10-19','D-EMHS','EDMO','EDMO',[['EDJA','TGO',1]],'DUAL',134,1,'Überlandflug Memmingen']];
-  const hm=m=>pad2(Math.floor(m/60))+':'+pad2(m%60);
-  const flights=rows.map((r,i)=>{ const o=8*60+10+(i%3)*45;
-    const f={id:'s'+i,date:r[0],reg:r[1],dep:r[2],arr:r[3],stops:r[4].map(s=>({icao:s[0],kind:s[1],n:s[2]})),fn:r[5],
-      out:hm(o),inn:hm(o+r[6]),ld:r[7],ln:0,crew:r[5]==='SPIC'?'':'M. Beispiel',note:r[8],night:0,ifr:0,pf:'',track:null,photos:[],ctr:false,cs:null,ce:null};
-    if(r[1]==='D-EKIA'){ f.ctr=true; f.cs=cnt; f.ce=Math.round((cnt+(r[6]-10)/60)*10)/10; cnt=f.ce; }
-    return f; });
-  flights[2].photos=[makePhoto(0),makePhoto(2)]; flights[4].photos=[makePhoto(1)]; flights[7].photos=[makePhoto(3),makePhoto(4),makePhoto(5)];
-  flights[5].deb={pos:['Navigation nach Karte sicher','Gutes Timing an den Wendepunkten'],main:'Funkverkehr mit Augsburg Tower',neg:['Trimmung im Steigflug vergessen']};
-  flights[7].deb={pos:['Funk mit Memmingen ruhig und sauber','Kurs und Höhe gut gehalten'],main:'Anflug zu hoch, zu spät stabilisiert',neg:['Checkliste nach dem Start vergessen']};
-  const airports={LSGC:{name:'Les Eplatures (La Chaux-de-Fonds)',items:['Taxiway Purple nur mit extra Freigabe','Pistenneigung beachten','Kurve im Abflugverfahren'],note:'Beispiel-Briefing.'},
-    EDMA:{name:'Augsburg',items:['Platzrunde Süd, Höhe beachten'],note:''}};
-  return {aircraft:ac,flights,airports};
-}
 function fresh(){ return {onboarded:false,sample:false,profile:{name:'',role:'student',lic:'PPL',home:'',medical:{cls:'2',exp:''},licenses:[]},
   settings:{fmt:'hm',theme:'system',tz:'UTC',remind:60},aircraft:[],flights:[],airports:{}}; }
 function migrate(s){
@@ -967,7 +932,10 @@ function migrate(s){
   const p=s.profile; if(p.role==='airline') p.role='pro';
   if(!p.medical){ p.medical={cls:p.role==='pro'?'1':'2',exp:(p.docs&&p.docs.medical)||''}; }
   if(!p.licenses){ p.licenses=[]; const d=p.docs||{}; if(d.sep) p.licenses.push({id:'l1',t:'SEP',exp:d.sep,lab:''}); if(d.tr) p.licenses.push({id:'l2',t:'TR',exp:d.tr,lab:''}); if(d.lang) p.licenses.push({id:'l3',t:'LPE',exp:d.lang,lab:''}); }
-  if(!p.lic) p.lic=(ROLES[p.role]||ROLES.student).lics[p.role==='student'?1:0]; delete p.docs; return s;
+  if(p.role==='pro'&&!LAYOUT[p.job]) p.job='line';
+  if(!p.lic) p.lic=(ROLES[p.role]||ROLES.student).lics[p.role==='student'?1:0]; delete p.docs;
+  if(s.settings.fields){ s.settings.fieldsBy=s.settings.fieldsBy||{}; const k=p.role==='pro'?p.job:p.role; s.settings.fieldsBy[k]=s.settings.fieldsBy[k]||s.settings.fields; delete s.settings.fields; }
+  return s;
 }
 function load(){
   try{ const r=localStorage.getItem(KEY); if(r) return migrate(JSON.parse(r)); }catch(e){}
@@ -1208,34 +1176,57 @@ function sepReval(){
 
 
 /* ================= Felder beim Eintragen ================= */
-// Schluessel: [Gruppe, Name, Erklaerung, Rollen mit Standard "an"]
+// Schluessel: [Gruppe, Name, Erklaerung]
 const FIELDS={
-  toldt:['Zeiten','Start und Landung','Take-off und Touchdown, zusätzlich zur Blockzeit',''],
-  night:['Zeiten','Nachtzeit','Zwischen Ende der bürgerlichen Abend- und Beginn der Morgendämmerung','student private pro'],
-  ifr:['Zeiten','IFR-Zeit','Zeit nach Instrumentenflugregeln','pro'],
-  instr:['Zeiten','Fluglehrerzeit','Wenn du selbst als Fluglehrer unterrichtest',''],
-  counter:['Zeiten','Flugzeitzähler','Zählerstand bei Start und Ende','student private'],
-  fno:['Flug','Flugnummer','Zum Beispiel LX1234','pro'],
-  pf:['Flug','Rolle im Cockpit','Pilot Flying oder Pilot Monitoring','pro'],
-  crew2:['Flug','Weitere Crew','Weitere Personen im Cockpit','pro'],
-  apps:['Flug','Anflüge','Art und Anzahl, zum Beispiel ILS oder RNP','pro'],
-  hold:['Flug','Holdings','Anzahl geflogener Warteschleifen',''],
-  pax:['Flug','Passagiere','Anzahl an Bord',''],
-  fuel:['Betrieb','Treibstoff','Benötigt, an Bord und verbraucht',''],
-  deice:['Betrieb','Enteisung','Vor dem Abflug enteist',''],
-  deb:['Notizen','Debriefing','Was lief gut, was nicht, Fokus für den nächsten Flug','student'],
-  photos:['Notizen','Fotos','Bilder zum Flug','student private pro'],
-  track:['Notizen','ForeFlight-Track','GPX- oder KML-Datei für die Karte','student private'],
-  note:['Notizen','Notiz','Freier Text','student private pro'],
-  sig:['Notizen','Unterschrift','Fluglehrer unterschreibt den gesicherten Flug','student']};
-const fieldStd=k=>FIELDS[k][3].split(' ').includes(S.profile.role);
-const fieldOn=k=>{ const f=S.settings.fields||{}; return f[k]??fieldStd(k); };
+  toldt:['Zeiten','Start und Landung','Take-off und Touchdown, zusätzlich zur Blockzeit'],
+  night:['Zeiten','Nachtzeit','Zwischen Ende der bürgerlichen Abend- und Beginn der Morgendämmerung'],
+  ifr:['Zeiten','IFR-Zeit','Zeit nach Instrumentenflugregeln'],
+  instr:['Zeiten','Fluglehrerzeit','Wenn du selbst als Fluglehrer unterrichtest'],
+  counter:['Zeiten','Flugzeitzähler','Zählerstand bei Start und Ende'],
+  fno:['Flug','Flugnummer','Zum Beispiel LX1234'],
+  pf:['Flug','Rolle im Cockpit','Pilot Flying oder Pilot Monitoring'],
+  crew2:['Flug','Weitere Crew','Weitere Personen im Cockpit'],
+  apps:['Flug','Anflüge','Art und Anzahl, zum Beispiel ILS oder RNP'],
+  hold:['Flug','Holdings','Anzahl geflogener Warteschleifen'],
+  pax:['Flug','Passagiere','Anzahl an Bord'],
+  fuel:['Betrieb','Treibstoff','Benötigt, an Bord und verbraucht'],
+  deice:['Betrieb','Enteisung','Vor dem Abflug enteist'],
+  deb:['Notizen','Debriefing','Was lief gut, was nicht, Fokus für den nächsten Flug'],
+  photos:['Notizen','Fotos','Bilder zum Flug'],
+  track:['Notizen','ForeFlight-Track','GPX- oder KML-Datei für die Karte'],
+  note:['Notizen','Notiz','Freier Text'],
+  sig:['Notizen','Unterschrift','Fluglehrer unterschreibt den gesicherten Flug']};
+// Vorlagen: Welche Felder am Anfang an sind. Eigene Aenderungen merkt sich die App pro Vorlage (S.settings.fieldsBy).
+const JOBS={line:'Airline',charter:'Charter',fi:'Fluglehrer'};
+const LAYOUT={
+  student:{fn:'DUAL',on:'counter deb note photos track sig',adv:'night ifr'},
+  private:{fn:'PIC',on:'counter pax note photos track',adv:'night'},
+  line:{fn:'SIC',on:'fno pf crew2 night ifr apps note photos'},
+  charter:{fn:'PIC',on:'fno pf crew2 pax night ifr apps note photos'},
+  fi:{fn:'PIC',on:'instr counter night note photos track'}};
+const layKey=()=>S.profile.role==='pro'?(LAYOUT[S.profile.job]?S.profile.job:'line'):LAYOUT[S.profile.role]?S.profile.role:'student';
+const layName=()=>{ const k=layKey(); return k==='line'?'Airline':k==='charter'?'Charter':k==='fi'?'Fluglehrer':role().l+' ('+S.profile.lic+')'; };
+// adv: kommt bei Flugschuelern auf dem Weg zu CPL, ATPL oder MPL und bei Privatpiloten mit PPL dazu
+const layAdv=()=>S.profile.role==='student'?!['LAPL','PPL'].includes(S.profile.lic):S.profile.lic!=='LAPL';
+const fieldStd=k=>{ const L=LAYOUT[layKey()]; return L.on.split(' ').includes(k)||!!L.adv&&layAdv()&&L.adv.split(' ').includes(k); };
+const fieldOwn=()=>(S.settings.fieldsBy||{})[layKey()]||{};
+const fieldOn=k=>fieldOwn()[k]??fieldStd(k);
+const fieldChg=()=>Object.entries(fieldOwn()).filter(([k,v])=>FIELDS[k]&&v!==fieldStd(k)).length;
+const chgTxt=()=>{ const n=fieldChg(); return n?(n===1?'1 eigene Änderung':n+' eigene Änderungen'):'Unverändert'; };
+// Beim Wechsel schlaegt der naechste Flug die uebliche Funktion vor, zurueck auf der alten Vorlage wieder die gewohnte
+function fnSwitch(from){ const t=S.settings,to=layKey(); if(t.fnFrom===to){ delete t.fnNext; delete t.fnFrom; } else { if(!t.fnFrom) t.fnFrom=from; t.fnNext=LAYOUT[to].fn; } }
+function setRole(v){ const p=S.profile,o=layKey(),B=p.licBy=p.licBy||{}; B[p.role]={lic:p.lic,cls:p.medical.cls}; p.role=v; if(v==='pro'&&!LAYOUT[p.job]) p.job='line';
+  const b=B[v]; if(b){ p.lic=b.lic; if(!p.medical.exp) p.medical.cls=b.cls; } else { const L=ROLES[v].lics; if(!L.includes(p.lic)) p.lic=L[v==='pro'?0:1]; if(!p.medical.exp) p.medical.cls=p.lic==='LAPL'?'LAPL':p.lic==='PPL'?'2':'1'; }
+  fnSwitch(o); }
+function setField(k,v){ const B=S.settings.fieldsBy=S.settings.fieldsBy||{}, o=B[layKey()]=B[layKey()]||{}; if(v===fieldStd(k)) delete o[k]; else o[k]=v; }
+const layList=()=>Object.keys(FIELDS).filter(fieldOn).map(k=>FIELDS[k][1]).join(', ');
+const jobHtml=()=>S.profile.role==='pro'?`<div class="field"><span>Wo fliegst du?</span><div class="seg">${Object.entries(JOBS).map(([k,l])=>`<button data-act="job" data-v="${k}" aria-pressed="${layKey()===k}">${l}</button>`).join('')}</div></div>`:'';
 const fieldHas=(d,k)=>({toldt:d.to||d.ldt,night:+d.night,ifr:+d.ifr,instr:+d.instr,counter:d.ctr,fno:d.fno,pf:d.pf,crew2:d.crew2,apps:Object.keys(d.apps||{}).length,hold:+d.hold,pax:+d.pax,
   fuel:+d.fuelReq||+d.fuelBlk||+d.fuelUsed,deice:d.deice,deb:d.deb,photos:(d.photos||[]).length,track:d.track,note:d.note,sig:d.sig})[k];
 function fieldsHtml(){ const g={}; Object.entries(FIELDS).forEach(([k,f])=>(g[f[0]]=g[f[0]]||[]).push([k,f]));
-  return `<div class="muted small">Datum, Flugzeug, Strecke, Blockzeit, Funktion und Landungen sind immer dabei. Schaltest du ein Feld aus, bleiben alte Einträge erhalten.</div>
-    ${Object.entries(g).map(([n,l])=>`<div class="sec"><h2>${n}</h2><div class="rows">${l.map(([k,f])=>`<button class="swr" role="switch" data-act="field" data-v="${k}" aria-checked="${!!fieldOn(k)}" aria-pressed="${!!fieldOn(k)}"><span><b>${f[1]}</b><span class="muted small">${f[2]}</span></span><span class="sw"></span></button>`).join('')}</div></div>`).join('')}
-    <button class="link" data-act="fields-std" style="align-self:flex-start">Standard für ${esc(role().l)} wiederherstellen</button>`; }
+  return `<div class="card ldrow"><span><b>Vorlage: ${esc(layName())}</b><div class="muted small" id="fchg">${chgTxt()}</div></span><button class="link" id="fstd" data-act="fields-std" ${fieldChg()?'':'hidden'}>Zurücksetzen</button></div>
+    <div class="muted small">Datum, Flugzeug, Strecke, Blockzeit, Funktion und Landungen sind immer dabei. Schaltest du ein Feld aus, bleiben alte Einträge erhalten.</div>
+    ${Object.entries(g).map(([n,l])=>`<div class="sec"><h2>${n}</h2><div class="rows">${l.map(([k,f])=>`<button class="swr" role="switch" data-act="field" data-v="${k}" aria-checked="${!!fieldOn(k)}" aria-pressed="${!!fieldOn(k)}"><span><b>${f[1]}</b><span class="muted small">${f[2]}</span></span><span class="sw"></span></button>`).join('')}</div></div>`).join('')}`; }
 const APPT=['ILS','RNP','LOC','VOR','NDB','Visuell'];
 const appsTxt=a=>Object.entries(a||{}).map(([k,n])=>k+(n>1?' ×'+n:'')).join(', ');
 const phead=(t,sub,act)=>`<div class="phead"><div><h1 class="lt">${t}</h1>${sub?`<div class="psub">${sub}</div>`:''}</div>${act?`<div class="pact">${act}</div>`:''}</div>`;
@@ -1508,7 +1499,7 @@ function detailView(){
 }
 function blankDraft(){
   const last=sorted()[0],r=role();
-  let fn=last?last.fn:r.fns[0]; const vbk=ui.tab==='flights'&&ui.book&&bookOf(ui.book), book=vbk&&!vbk.closed?vbk.id:S.activeBook; if(fn==='SPIC'&&S.profile.role!=='student') fn='PIC'; if(!r.fns.includes(fn)&&fn!=='SPIC') fn=r.fns[0];
+  let fn=S.settings.fnNext||(last?last.fn:LAYOUT[layKey()].fn); const vbk=ui.tab==='flights'&&ui.book&&bookOf(ui.book), book=vbk&&!vbk.closed?vbk.id:S.activeBook; if(fn==='SPIC'&&S.profile.role!=='student') fn='PIC'; if(!r.fns.includes(fn)&&fn!=='SPIC') fn=r.fns[0];
   return {id:null,date:todayIso(),reg:'',type:'',dep:'',arr:'',stops:[],out:'',inn:'',fn,ld:1,ln:0,crew:'',
     note:'',night:0,ifr:0,pf:fieldOn('pf')?'PF':'',fno:'',crew2:'',apps:{},hold:0,pax:0,to:'',ldt:'',track:null,photos:[],ctr:false,cs:null,ce:null,book};
 }
@@ -1578,15 +1569,14 @@ function briefsHtml(d){
 function ctrSuggestHtml(d){ const lc=lastCounter(d.reg,d.id);
   return `<p>${lc!=null?`<b>Zählerstand übernehmen?</b><br><span class="muted small">${esc(d.reg)} stand zuletzt auf <span class="num">${fmtC(lc)}</span>.</span>`:`<span class="muted small">Falls deine Flugschule oder dein Verein Zählerstände verlangt.</span>`}</p><button class="btn sm" data-act="ctr-on">Hinzufügen</button>`; }
 function formView(){
-  const d=ui.draft,r=role(),on=k=>fieldOn(k)||fieldHas(d,k);
+  const d=ui.draft,r=role(),on=k=>fieldOn(k)||(k!=='pf'||d.id)&&fieldHas(d,k);
   const isPIC=d.fn==='PIC'||d.fn==='SPIC',segs=[...new Set([...r.fns,d.fn==='SPIC'?'PIC':d.fn])];
-  const crewL=d.fn==='DUAL'?'Fluglehrer':d.fn==='SPIC'?'Aufsicht durch Fluglehrer':d.fn==='SIC'?'Kommandant (PIC)':S.profile.role==='pro'?'Co-Pilot':d.crew?'Crew':null;
+  const crewL=d.fn==='DUAL'?'Fluglehrer':d.fn==='SPIC'?'Aufsicht durch Fluglehrer':d.fn==='SIC'?'Kommandant (PIC)':layKey()==='fi'?'Flugschüler':S.profile.role==='pro'?'Co-Pilot':d.crew?'Crew':null;
   const sec=(t,c)=>`<div class="sec"><h2>${t}</h2><div class="card stack fsec">${c}</div></div>`;
   const tin=(k,l)=>{ const u=d[k],isU=isUtcAt(k==='to'?d.dep:d.arr); return `<div class="field"><span>${l} ${isU?'UTC':'lokal'}</span><div class="tfield"><input id="t-${k}" class="mono timein" inputmode="numeric" placeholder="--:--" maxlength="5" data-tk="${k}" value="${u?(isU?u:toLocal(u,k==='to'?d.dep:d.arr,d.date)):''}" autocomplete="off" aria-label="${l}"><em>${isU?'UTC':'Lokal'}</em></div></div>`; };
   const cnt=(k,l)=>`<div class="ldrow"><b>${l}</b>${stepper(k,+d[k]||0,0)}</div>`;
   const nums=(k,l)=>`<label class="field"><span>${l}</span><input id="f-${k}" class="mono" inputmode="decimal" placeholder="0" value="${d[k]||''}"></label>`;
-  const flug=[on('fno')?`<label class="field"><span>Flugnummer</span><input id="f-fno" class="mono" value="${esc(d.fno||'')}" placeholder="LX1234" autocomplete="off"></label>`:'',
-    on('crew2')?`<label class="field"><span>Weitere Crew</span><input id="f-crew2" value="${esc(d.crew2||'')}" placeholder="Namen, mit Komma getrennt" autocomplete="off"></label>`:'',
+  const flug=[on('crew2')?`<label class="field"><span>Weitere Crew</span><input id="f-crew2" value="${esc(d.crew2||'')}" placeholder="Namen, mit Komma getrennt" autocomplete="off"></label>`:'',
     on('pax')?cnt('pax','Passagiere'):'',
     on('hold')?cnt('hold','Holdings'):'',
     on('apps')?`<div class="field"><span>Anflüge</span>${Object.entries(d.apps||{}).map(([k,n])=>`<div class="ldrow"><b>${k}</b>${stepper('app:'+k,n,0)}</div>`).join('')}<div class="chips wrapchips">${APPT.filter(k=>!(d.apps||{})[k]).map(k=>`<button class="chip" data-act="app-add" data-v="${k}">+ ${k}</button>`).join('')}</div></div>`:'',
@@ -1603,6 +1593,7 @@ function formView(){
   return `<div class="topbar"><button class="link" data-act="back" style="justify-self:start">Abbrechen</button><span class="ttl">${d.id?'Flug bearbeiten':'Neuer Flug'}</span><button class="round" data-act="fields-open" aria-label="Felder anpassen">${I.tune}</button></div>
   <div class="wrap formpad" style="padding-top:8px">
    ${sec('Flug',`<button class="datebtn" data-act="pick" data-target="flight"><span>${dlong(d.date)}</span>${I.cal}</button>
+    ${on('fno')?`<label class="field"><span>Flugnummer</span><input id="f-fno" class="mono" value="${esc(d.fno||'')}" placeholder="LX1234" autocomplete="off"></label>`:''}
     ${S.aircraft.length?`<div class="chips wrapchips">${S.aircraft.slice(0,6).map(a=>`<button class="chip mono" data-act="reg" data-v="${esc(a.reg)}" aria-pressed="${d.reg===a.reg}">${esc(a.reg)}</button>`).join('')}</div>`:''}
     <div class="form"><label class="field"><span>Kennzeichen</span><input id="f-reg" class="mono sg" value="${esc(d.reg)}" placeholder="${regPrefix()||'D-E'}XXX" autocomplete="off"><div class="sugg" id="sg-f-reg" hidden></div></label>
      <label class="field"><span>Muster</span><input id="f-type" class="sg" value="${esc(d.type||'')}" placeholder="z. B. DA40" autocomplete="off" data-auto="${d.type&&realType(acOf(d.reg))===d.type?'1':''}"><div class="sugg" id="sg-f-type" hidden></div></label></div>
@@ -1616,7 +1607,7 @@ function formView(){
     ${on('toldt')?`<div class="form">${tin('to','Start')}${tin('ldt','Landung')}</div>`:''}
     ${on('night')||on('ifr')?`<div class="form">${on('night')?`<label class="field"><span>Nacht</span><input id="f-night" class="mono" inputmode="numeric" placeholder="0:00" value="${durIn(+d.night)}"><button class="link small" data-act="calc-night" style="align-self:flex-start">Berechnen</button></label>`:''}
        ${on('ifr')?`<label class="field"><span>IFR</span><input id="f-ifr" class="mono" inputmode="numeric" placeholder="0:00" value="${durIn(+d.ifr)}"><button class="link small" data-act="all-ifr" style="align-self:flex-start">Ganzer Flug</button></label>`:''}</div>`:''}
-    ${on('instr')?`<label class="field"><span>Fluglehrerzeit</span><input id="f-instr" class="mono" inputmode="numeric" placeholder="0:00" value="${durIn(+d.instr)}"></label>`:''}
+    ${on('instr')?`<label class="field"><span>Fluglehrerzeit</span><input id="f-instr" class="mono" inputmode="numeric" placeholder="0:00" value="${durIn(+d.instr)}"><button class="link small" data-act="all-instr" style="align-self:flex-start">Ganzer Flug</button></label>`:''}
     ${d.dur&&!d.out&&!d.inn?`<label class="field"><span>Gesamtzeit (ohne Uhrzeiten)</span><input id="f-dur" class="mono" inputmode="numeric" value="${durIn(+d.dur)}"></label>`:''}`)}
    ${sec('Landungen',`${d.stops.map((s,i)=>`<div class="ldcard"><div class="ldtop"><label class="field"><span>Zwischenlandung</span><input id="s-icao-${i}" class="mono icao sg" value="${esc(s.icao)}" placeholder="ICAO, Ort" autocomplete="off"><div class="sugg" id="sg-s-icao-${i}" hidden></div></label>
        ${stepper('stop:'+i,s.n,1)}<button class="x" data-act="rm-stop" data-i="${i}" aria-label="Zwischenlandung entfernen">✕</button></div>
@@ -1703,9 +1694,10 @@ function settingsView(){
       <label class="field"><span>Name</span><input id="p-name" value="${esc(p.name)}" autocomplete="name"></label>
       <div class="muted small" style="margin-top:-8px">Wird beim Scannen erkannt, um PIC und SPIC zu unterscheiden.</div>
       <label class="field"><span>Homebase</span><input id="p-home" class="mono icao sg" value="${esc(p.home)}" placeholder="LSZG"><div class="sugg plain" id="sg-p-home" hidden></div></label>
-      <div class="field"><span>Ich bin</span>${seg('role',p.role,Object.entries(ROLES).map(([k,v])=>[k,v.l]))}</div>
+      <div class="field"><span>Ich bin</span>${seg('role',p.role,Object.entries(ROLES).map(([k,v])=>[k,v.l]))}</div>${jobHtml()}
       <div class="field"><span>${r.licQ}</span><div class="chips wrapchips">${r.lics.map(l=>`<button class="chip mono" data-act="lic" data-v="${l}" aria-pressed="${p.lic===l}">${l}</button>`).join('')}</div></div>
-      ${LICINFO[p.lic]?`<div class="info"><b>${p.lic}</b> · ${LICINFO[p.lic]}</div>`:''}</div>`;
+      ${LICINFO[p.lic]?`<div class="info"><b>${p.lic}</b> · ${LICINFO[p.lic]}</div>`:''}</div>
+      <div class="sec"><h2>Flug eintragen</h2><div class="card stack"><div><b>Vorlage: ${esc(layName())}</b><div class="muted small" style="margin-top:4px">${esc(layList())}</div></div><button class="btn" data-act="psub" data-v="fields">Felder anpassen</button></div></div>`;
     if(k==='docs') c=(p.role!=='student'?(()=>{ const q=passengerRecency(),rv=sepReval(); return `<div class="sec"><h2>Aktuelle Flugerfahrung</h2><div class="rows"><div class="st"><div><b>Passagiere mitnehmen</b><div class="muted small">3 Starts und Landungen in 90 Tagen</div></div><span class="pill" style="--c:${q.c}">${q.t}</span></div></div>${rv?`<div class="card"><b>SEP-Verlängerung durch Erfahrung</b><div class="muted small">${dnum(rv.from)} bis ${dnum(rv.to)}</div>${rv.items.map(([l,v,g,isT])=>`<div style="margin-top:14px"><div class="sechead small"><span>${l}</span><span class="num">${isT?fmt(v):v} / ${isT?fmt(g):g}</span></div><div class="prog"><i style="width:${Math.min(100,v/g*100)}%;--c:${v>=g?'var(--ok)':'var(--ink)'}"></i></div></div>`).join('')}<div class="sechead small" style="margin-top:14px"><span>Übungsflug mit Fluglehrer (1 h)</span><span class="pill" style="--c:${rv.refresher?'var(--ok)':'var(--muted)'}">${rv.refresher?'Erledigt':'Offen'}</span></div></div>`:''}</div>`; })():'')+`<div class="sec"><h2>Medical</h2><div class="card stack">
       ${seg('medcls',p.medical.cls,Object.entries(MEDS).map(([k,v])=>[k,v]))}
       <div class="muted small">${MEDINFO[p.medical.cls]}</div>
@@ -1743,7 +1735,7 @@ function settingsView(){
       <span class="btn filebtn">Sicherung laden<input id="backup-file" type="file" accept=".json,application/json" aria-label="Sicherung laden"></span>
       <div class="muted small">${S.settings.lastBackup?'Letzte Sicherung: '+dmid(S.settings.lastBackup)+'. ':''}Laden ersetzt die Daten auf diesem Gerät.</div></div>
       <div class="sec"><h2>Export</h2><div class="card stack"><button class="btn" data-act="export">Als CSV exportieren</button></div></div>
-      <div class="sec"><h2>Prototyp</h2><div class="card stack"><button class="btn" data-act="reset-sample">Beispieldaten laden</button><button class="btn" data-act="reset-empty">Leer starten</button><button class="btn" data-act="restart-ob">Einrichtung neu starten</button></div></div>`;
+      <div class="sec"><h2>Zurücksetzen</h2><div class="card stack"><button class="btn" data-act="reset-empty">Logbuch leeren</button><button class="btn" data-act="restart-ob">Einrichtung neu starten</button></div></div>`;
     return `<div class="wrap" style="padding-top:8px">${phead(T[k])}${c}</div>`; }
   const ini=(p.name||'?').split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'?';
   const lic=p.licenses.map(l=>({l,s:docStatus(l.exp,!LICTYPES[l.t].exp)})), soon=[{s:ms},...lic].filter(x=>x.s.c!=='var(--ok)'&&x.s.c!=='var(--muted)');
@@ -1765,7 +1757,7 @@ function settingsView(){
       ${row('input','pclock','Zeiten und Eingabe',S.settings.tz==='LT'?'Lokalzeit':'UTC')}
       ${row('look','psun','Darstellung',{system:'System',light:'Hell',dark:'Dunkel'}[S.settings.theme])}
       ${row('data','pdata','Daten und Export','')}</div></div>
-    <div class="muted small" style="text-align:center">Prototyp · Version 22</div>
+    <div class="muted small" style="text-align:center">Prototyp · Version 23</div>
   </div>`;
 }
 function onboardingView(){
@@ -1773,13 +1765,17 @@ function onboardingView(){
   const bar=`<div class="steps">${Array.from({length:total},(_,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}</div>`;
   const next=(l='Weiter')=>`<div class="obfoot"><button class="btn primary lg" data-act="ob-next">${l}</button>${st>0?`<button class="btn lg" style="background:none" data-act="ob-back">Zurück</button>`:''}</div>`;
   let body='';
-  if(st===0) body=`<div class="logo">${I.aircraft}</div><div><h1 class="lt">Dein Logbuch.<br>Schlicht und genau.</h1>
-    <p class="muted" style="margin:12px 0 0;font-size:17px">Flüge in unter einer Minute erfassen, Zeiten sauber getrennt, Fristen im Blick. Ein paar kurze Fragen, dann geht es los.</p></div>${next('Los geht’s')}`;
+  if(st===0) body=`<div class="logo">${I.aircraft}</div><div><h1 class="lt">Dein Logbuch.<br>Deine Geschichte.</h1>
+    <p class="muted" style="margin:12px 0 0;font-size:17px">Jeder Flug ist ein Kapitel. Halt ihn in unter einer Minute fest, vom ersten Start bis zu deiner nächsten Landung.</p></div>
+    <svg class="obart" viewBox="0 0 340 190" aria-hidden="true"><path class="p0" d="M16 160C96 160 112 112 170 100S266 78 318 28"/><path class="p1" pathLength="1" d="M16 160C96 160 112 112 170 100S266 78 318 28"/>
+      <circle cx="16" cy="160" r="5"/><circle cx="170" cy="100" r="5"/><circle class="now" cx="318" cy="28" r="7"/>
+      <text x="10" y="184">Erster Flug</text><text x="170" y="126">Erstes Solo</text><text x="302" y="24" text-anchor="end">Heute</text></svg>${next('Los geht’s')}`;
   if(st===1) body=`${bar}<h1 class="lt">Wie heißt du?</h1><label class="field"><span>Vor- und Nachname</span><input id="ob-name" value="${esc(p.name)}" autocomplete="name" placeholder="Max Mustermann"></label>
     <p class="muted small" style="margin:0">Erscheint in der Begrüßung und später auf deinem Logbuch-Export.</p>${next()}`;
-  if(st===2) body=`${bar}<h1 class="lt">Wo stehst du gerade?</h1><div class="opts">${Object.entries(ROLES).map(([k,v])=>`<button class="opt" data-act="ob-role" data-v="${k}" aria-pressed="${p.role===k}"><i>${v.i}</i><span><b>${v.l}</b><span>${v.d}</span></span></button>`).join('')}</div>
+  if(st===2) body=`${bar}<h1 class="lt">Wo stehst du gerade?</h1><div class="opts">${Object.entries(ROLES).map(([k,v])=>`<button class="opt" data-act="ob-role" data-v="${k}" aria-pressed="${p.role===k}"><i>${v.i}</i><span><b>${v.l}</b><span>${v.d}</span></span></button>`).join('')}</div>${jobHtml()}
     <div class="field"><span>${r.licQ}</span><div class="chips wrapchips">${r.lics.map(l=>`<button class="chip mono" data-act="lic" data-v="${l}" aria-pressed="${p.lic===l}">${l}</button>`).join('')}</div></div>
-    ${LICINFO[p.lic]?`<div class="info"><b>${p.lic}</b> · ${LICINFO[p.lic]}</div>`:''}${next()}`;
+    ${LICINFO[p.lic]?`<div class="info"><b>${p.lic}</b> · ${LICINFO[p.lic]}</div>`:''}
+    <p class="muted small" style="margin:0">Beim Eintragen siehst du nur die Felder, die dazu passen. Im Profil kannst du sie jederzeit ändern.</p>${next()}`;
   if(st===3) body=`${bar}<h1 class="lt">Deine Homebase</h1><label class="field"><span>ICAO-Code oder Ort</span><input id="ob-home" class="mono icao sg" value="${esc(p.home)}" placeholder="LSZG"><div class="sugg plain" id="sg-ob-home" hidden></div></label>
     <p class="muted small" style="margin:0">Der Platz, an dem dein Flugzeug steht oder deine Flugschule sitzt. Er wird dir beim Eintragen als erster Platz vorgeschlagen.</p>${next()}`;
   if(st===4) body=`${bar}<h1 class="lt">Dein Medical</h1><p class="muted" style="margin:0">Optional. Die App erinnert dich rechtzeitig vor Ablauf. Lizenzen und Berechtigungen ergänzt du später im Profil.</p>
@@ -1795,9 +1791,9 @@ function onboardingView(){
     <div class="field"><span>Muster</span><div class="patlist">${PATS.map(([k,l])=>`<button class="patb" data-act="ob-bcover" data-k="p" data-v="${k}" aria-pressed="${b.cover.p===k}">${coverHtml({cover:{c:b.cover.c,p:k}},0,'tiny','')}<span>${l}</span></button>`).join('')}</div></div>
     <div class="field"><span>Format</span><div class="chips wrapchips">${Object.entries(BOOKS).map(([k,v])=>`<button class="chip" data-act="ob-bfmt" data-v="${k}" aria-pressed="${b.fmt===k}">${v.l}</button>`).join('')}</div></div>
     <div class="obfoot"><button class="btn primary lg" data-act="ob-book">Logbuch anlegen</button><button class="btn lg" style="background:none" data-act="ob-back">Zurück</button></div>`; }
-  if(st>=5) body=`<div class="steps">${'<i class="on"></i>'.repeat(total)}</div><h1 class="lt">Alles bereit${p.name?', '+esc(p.name.split(' ')[0]):''}.</h1><p class="muted" style="margin:0;font-size:17px">${ownFlights().length?'Deine bisherigen Flüge sind noch da.':'Mit einem leeren Logbuch starten oder erst mit Beispieldaten herumprobieren?'}</p>
-    ${ownFlights().length?`<div class="obfoot"><button class="btn primary lg" data-act="ob-finish" data-v="keep">Weiter mit meinem Logbuch (${nFl(ownFlights().length)})</button><button class="btn lg" style="background:none" data-act="ob-back">Zurück</button></div>`:`<div class="obfoot">${S.prev?`<button class="btn primary lg" data-act="ob-finish" data-v="prev">Meine bisherigen ${S.prev.flights.length} Flüge behalten</button>`:''}
-    <button class="btn ${S.prev?'':'primary'} lg" data-act="ob-finish" data-v="empty">Leer starten</button><button class="btn lg" data-act="ob-finish" data-v="sample">Mit Beispieldaten</button><button class="btn lg" style="background:none" data-act="ob-back">Zurück</button></div>`}`;
+  if(st>=5){ const n=ownFlights().length, pv=!n&&S.prev;
+    body=`<div class="steps">${'<i class="on"></i>'.repeat(total)}</div><h1 class="lt">Alles bereit${p.name?', '+esc(p.name.split(' ')[0]):''}.</h1><p class="muted" style="margin:0;font-size:17px">${n?'Deine bisherigen Flüge sind noch da.':'Trag deinen ersten Flug ein oder übernimm dein bisheriges Logbuch per Scan oder Import.'}</p>
+    <div class="obfoot">${pv?`<button class="btn primary lg" data-act="ob-finish" data-v="prev">Meine bisherigen ${nFl(S.prev.flights.length)} behalten</button>`:''}<button class="btn ${pv?'':'primary '}lg" data-act="ob-finish">${n?`Weiter mit meinem Logbuch (${nFl(n)})`:pv?'Leer starten':'Logbuch öffnen'}</button><button class="btn lg" style="background:none" data-act="ob-back">Zurück</button></div>`; }
   return `<div class="ob">${body}</div>`;
 }
 function pickerHtml(){
@@ -2045,7 +2041,7 @@ ${knownHint()}
 Arbeite gründlich und schlau, Ziffer für Ziffer:
 1) Lies die Spaltenüberschriften.
 2) Lies JEDE Flugzeile vollständig, Spalte für Spalte, auch auf der rechten Seite.
-3) Datum: Gib es in "date" GENAU so zurück, wie es dasteht (z. B. "18/09", "18.9.26", "18.09.2026", "18"), und zusätzlich in "dateIso" als YYYY-MM-DD. Fehlende Teile (Jahr, Monat) ergänzt du aus den Zeilen darüber oder darunter. Die Daten einer Seite sind fast immer aufsteigend. Gänsefüßchen, Striche oder "dto" bedeuten: wie in der Zeile darüber.
+3) Datum: Gib es in "date" GENAU so zurück, wie es dasteht (z. B. "18/09", "18.9.26", "18.09.2026", "18"), und zusätzlich in "dateIso" als YYYY-MM-DD. Fehlende Teile (Jahr, Monat) ergänzt du aus den Zeilen darüber oder darunter. Die Daten laufen fast immer aufsteigend. Springt ein Datum um Monate vor oder zurück, obwohl die Zeilen davor und danach zusammenpassen, hast du dich wahrscheinlich verlesen (typisch: 9 und 5, 1 und 7, 3 und 8, 4 und 9, 5 und 6). Lies es dann noch einmal und nenne "date" in "uncertain". Gänsefüßchen, Striche oder "dto" bedeuten: wie in der Zeile darüber.
 4) Zeiten: Off-Block + Gesamtzeit = On-Block (über Mitternacht möglich). Nutze das als Kontrolle. Ist eine Ziffer schwer lesbar, prüfe, welche Lesart rechnerisch passt, und nimm diese. Ist ein Wert gar nicht lesbar, aber aus den anderen beiden berechenbar, trage den berechneten Wert ein und nenne das Feld in "inferred".
 5) Leere Felder nur, wenn im Logbuch wirklich nichts steht. Bist du unsicher, trage trotzdem deine beste Lesung ein und nenne das Feld in "uncertain".
 6) Gib für jede Zeile "y" an: die vertikale Mitte der Zeile im ersten Bild, als Anteil der Bildhöhe von 0 (oben) bis 1 (unten).
@@ -2066,16 +2062,18 @@ function rowMissing(r){ const m=[]; if(!isoOk(r.date)) m.push('date'); if(!r.dep
   if(!(blockMin(r)||r.dur)){ if(!r.out) m.push('out'); if(!r.inn) m.push('inn'); m.push('dur'); } return m; }
 const SFL={date:'Datum',dep:'Abflugort',arr:'Zielort',reg:'Kennzeichen',out:'Off-Block',inn:'On-Block',dur:'Flugzeit',total:'Gesamtzeit',picName:'Name PIC',type:'Muster',crew:'Name PIC',picName:'Name PIC',ldDay:'Landungen Tag',ldNight:'Landungen Nacht',night:'Nachtzeit',ifr:'IFR-Zeit',pic:'PIC-Zeit',dual:'Dual-Zeit',cop:'Co-Pilot-Zeit'};
 function rowMsgs(r){ const m=[];
-  if(r.dup) m.push(['mute','Steht schon in deinem Logbuch und wird nicht doppelt übernommen.']);
+  if(r.dup&&!(r.dx&&!r.ok)) m.push(['mute','Steht schon in deinem Logbuch und wird nicht doppelt übernommen.']);
+  if(r.old){ const f=S.flights.find(x=>x.id===r.old)||{}, d=dsh(f.date); m.push(r.oldDo==='fix'?['info',`Der Flug vom ${d} im Logbuch bekommt beim Übernehmen das Datum ${dsh(r.date)}.${f.sig?' Seine Unterschrift fällt dabei weg.':''}`]:r.oldDo==='new'?['info','Wird als eigener Flug eingetragen.']:['warn',`Im Logbuch steht am ${d} ein Flug mit gleicher Strecke und gleichen Zeiten. Ist es derselbe?`]); }
   rowMissing(r).forEach(k=>{ if(k==='out'||k==='inn') return; m.push(['bad',k==='dur'?'Off-/On-Block oder Gesamtzeit fehlt.':SFL[k]+' fehlt.']); });
   if(!r.ok){ [...new Set(r.unc.filter(k=>SFL[k]&&k!=='crew'&&k!=='dur'&&!r.inf.includes(k)).map(k=>SFL[k]))].forEach(l=>m.push(['warn',l+' nicht sicher gelesen.']));
+    if(r.dx) m.push(['warn',dxTxt(r)]);
     r.inf.filter(k=>SFL[k]).forEach(k=>m.push(['warn',`${SFL[k]} ${k==='total'?fmt(r.tot):r[k]} berechnet, nicht gelesen. Bitte mit dem Foto vergleichen.`]));
     const b=blockMin(r); if(r.tot&&b&&Math.abs(b-r.tot)>1) m.push(['warn',`Off-/On-Block ergeben ${fmt(b)}, im Logbuch steht ${fmt(r.tot)}.`]); }
   (r.snap||[]).forEach(x=>m.push(['info',x]));
   if(r.ver.length) m.push(['info','Nachgeprüft: '+[...new Set(r.ver.map(k=>SFL[k]||k))].join(', ')+'.']);
   if(r.why&&r.fn===r.fnAuto) m.push(['info',r.why]);
   return m; }
-function rowStatus(r){ if(r.dup) return ['Schon vorhanden','var(--muted)','mute']; if(rowMissing(r).length) return ['Unvollständig','var(--bad)','bad'];
+function rowStatus(r){ if(r.dup&&!(r.dx&&!r.ok)) return ['Schon vorhanden','var(--muted)','mute']; if(rowMissing(r).length) return ['Unvollständig','var(--bad)','bad'];
   if(rowMsgs(r).some(x=>x[0]==='warn')) return ['Prüfen','var(--warn)','warn']; return [r.ok?'Geprüft':'Bereit','var(--ok)','ok']; }
 const PCMP=[['total','Gesamtzeit',1,r=>r.dur||0],['pic','PIC',1,r=>r.fn==='PIC'||r.fn==='SPIC'?r.dur||0:0],['dual','Dual',1,r=>r.fn==='DUAL'?r.dur||0:0],['night','Nacht',1,r=>r.night||0],['ldDay','Landungen Tag',0,r=>r.ld||0],['ldNight','Landungen Nacht',0,r=>r.ln||0]];
 function pageCmp(g){ const sc=ui.scan,c=sc.checks.find(x=>x.grp===g)||{},pt=c.pt,rows=sc.rows.filter(r=>r.grp===g);
@@ -2093,8 +2091,14 @@ function pageCmp(g){ const sc=ui.scan,c=sc.checks.find(x=>x.grp===g)||{},pt=c.pt
 const fmtV=(x,v)=>x.isT?fmt(v):String(v);
 function cmpTable(pc,full){ if(!pc.lines.length) return '';
   return `<div class="cmp"><span></span><span>Erkannt</span><span>Logbuch</span>${pc.lines.map(x=>`<b>${x.l}</b><span class="mono">${fmtV(x,x.sum)}</span><span class="mono ${x.ok===false?'bad':x.ok?'good':''}">${x.want==null?'–':fmtV(x,x.want)}<i>${x.ok===false?'!':x.ok?'✓':''}</i></span>${full&&x.ok===false?`<em>${x.sum<x.want?fmtV(x,x.want-x.sum)+' zu wenig erkannt':fmtV(x,x.sum-x.want)+' zu viel erkannt'}</em>`:''}`).join('')}</div>`; }
-function markDup(r){ const lt=ui.scan.tz==='LT', o=toUtcIf(r.out,r.dep,r.date,lt), rd=lt?utcDate(r.date,o,resolveIcao(r.dep)):r.date;
-  r.dup=S.flights.some(f=>f.date===rd&&f.dep===resolveIcao(r.dep)&&f.arr===resolveIcao(r.arr)&&(f.out||'')===o); }
+const pinKey=r=>[r.dep,r.arr,r.out,r.inn,r.reg].join('|');
+function markDup(r){ const lt=ui.scan.tz==='LT', o=toUtcIf(r.out,r.dep,r.date,lt), dep=resolveIcao(r.dep), arr=resolveIcao(r.arr), ud=d=>lt?utcDate(d,o,dep):d;
+  const pO=r.old, at=d=>S.flights.find(f=>f.date===ud(d)&&f.dep===dep&&f.arr===arr&&(f.out||'')===o); hit=at(r.date); r.dup=!!hit; r.dupId=hit?hit.id:null; r.old=null;
+  // Vom Nutzer ausgewaehlter Logbuch-Flug: bleibt zugeordnet, solange nur das Datum wechselt
+  if(r.pin&&(r.pin.k!==pinKey(r)||!S.flights.some(f=>f.id===r.pin.id))) r.pin=null;
+  if(r.pin&&!r.dup) r.old=r.pin.id;
+  // Derselbe Flug (Strecke, Zeiten, Flugzeug) wurde frueher mit verlesenem Datum gescannt: dort korrigieren statt doppelt anlegen
+  if(!r.dup&&!r.old&&isoOk(r.date)&&r.out&&r.inn){ const key=d=>d.slice(8)+d.slice(5,7), nd=ud(r.date), f=S.flights.find(f=>f.src==='scan'&&f.dep===dep&&f.arr===arr&&f.out===toUtcIf(r.out,r.dep,f.date,lt)&&f.inn===toUtcIf(r.inn,r.arr,f.date,lt)&&f.reg===r.reg&&(r.d0&&r.d0!==r.date&&f.date===ud(r.d0)||f.date.slice(0,4)===nd.slice(0,4)&&f.date.slice(8)===nd.slice(8)&&alike(key(f.date),key(nd)))&&!ui.scan.rows.some(x=>x!==r&&(x.old===f.id||x.dup&&f.date===ud(x.date)&&x.out===r.out&&x.dep===r.dep))); if(f) r.old=f.id; } if(r.old!==pO) r.oldDo=null; }
 const normName=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
 function knownVals(){ const regs=[...new Set(S.aircraft.map(a=>a.reg).filter(Boolean))], aps=[...new Set([S.profile.home,...S.flights.flatMap(codesOf)].filter(Boolean))], names=[...new Set(S.flights.map(f=>f.crew).filter(Boolean))];
   return {regs:regs.slice(0,40),aps:aps.slice(0,40),names:names.slice(0,20),fix:(S.scanFix||[]).slice(-20)}; }
@@ -2108,22 +2112,89 @@ function isMe(name){ const n=normName(name); if(!n) return false; if(/^(self|sel
   const meT=normName(S.profile.name).split(' ').filter(Boolean), nt=n.split(' ');
   if(meT.filter(t=>t.length>=3).some(t=>nt.includes(t)||n.replace(/ /g,'').includes(t))) return true;
   const ini=meT.map(t=>t[0]).join(''), nIni=nt.filter(t=>t.length===1).join(''); return ini.length>=2&&nIni===ini; }
+/* Datumspruefung: Ein Papierlogbuch laeuft der Reihe nach. Gesucht ist die laengste stimmige Datumsfolge; was herausfaellt, bekommt r.dx = {k,lo,hi,sug}. */
+const dayN=d=>Math.floor(Date.parse(d+'T12:00:00Z')/864e5), nDay=n=>new Date(n*864e5+432e5).toISOString().slice(0,10);
+const dsh=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(2,4):'';
+const LIKE=new Set(['14','17','23','27','35','38','49','56','58','59','68','79','03','06','08','09']);
+const alike=(a,b)=>{ let n=0,ok=true; for(let i=0;i<a.length;i++) if(a[i]!==b[i]){ n++; if(!LIKE.has([a[i],b[i]].sort().join(''))) ok=false; } return n===1&&ok; };
+function dateSug(d,lo,hi,w=30){ // lo/hi: Nachbardaten oder null
+  const a=lo?dayN(lo):dayN(hi)-w, b=Math.min(hi?dayN(hi):dayN(lo)+w,dayN(todayIso())); if(b<a||b-a>400) return null;
+  const md=x=>x.slice(8,10)+x.slice(5,7), same=[],like=[];
+  for(let n=a;n<=b;n++){ const x=nDay(n); if(x===d) continue; if(alike(md(x),md(d))) like.push(x); else if(x.slice(5)===d.slice(5)) like.push(x); else if(x.slice(8)===d.slice(8)) same.push(x); }
+  const lm=like.filter(x=>x.slice(8)===d.slice(8)); if(lm.length===1) return {d:lm[0],like:true};
+  if(like.length===1&&!same.length) return {d:like[0],like:true};
+  return !like.length&&same.length===1&&lo&&hi?{d:same[0],like:false}:null; }
+// Gewicht 3: von dir bestaetigt oder gesetzt
+function dateChain(L){ const n=L.length,B=[]; let e=-1; const pen=g=>g>30?Math.min(3,g/40):0;
+  for(let i=0;i<n;i++){ B[i]={s:L[i].w,g:0,p:-1}; for(let j=0;j<i;j++){ const g=L[i].n-L[j].n; if(g<0) continue; const s=B[j].s+L[i].w-pen(g),t=B[j].g+g; if(s>B[i].s+1e-9||Math.abs(s-B[i].s)<1e-9&&t<B[i].g) B[i]={s,g:t,p:j}; }
+    if(e<0||B[i].s>B[e].s+1e-9||Math.abs(B[i].s-B[e].s)<1e-9&&B[i].g<B[e].g) e=i; }
+  const inn=new Set(); for(let k=e;k>=0;k=B[k].p) inn.add(k); const core=new Set(inn);
+  const nb=(i,dir,set)=>{ for(let k=i+dir;k>=0&&k<n;k+=dir) if(set.has(k)) return k; return -1; };
+  for(let i=0;i<n;i++) if(!inn.has(i)){ const a=nb(i,-1,inn),b=nb(i,1,inn); if((a<0||L[a].n<=L[i].n)&&(b<0||L[i].n<=L[b].n)) inn.add(i); }
+  return {inn,core,nb}; }
+const sure=r=>r.ok||r.man;
+function findDx(L){ const out=new Map(); if(!L.length) return out; const {inn,core,nb}=dateChain(L), D=i=>i<0?null:L[i].r.date, C=[...core].sort((a,b)=>a-b);
+  const gaps=C.slice(1).map((k,i)=>L[k].n-L[C[i]].n).sort((a,b)=>a-b), dense=gaps.length>1&&gaps[gaps.length>>1]<=14;
+  L.forEach((x,i)=>{ if(inn.has(i)) return; const a=nb(i,-1,core),b=nb(i,1,core); out.set(x.r,{k:'ord',lo:D(a),hi:D(b),sug:dateSug(x.r.date,D(a),D(b))}); });
+  // Am Rand ohne Gegenprobe: Welche Seite sich irrt, ist bei aehnlich vielen Fluegen offen. Dann nur die Sprungstelle zeigen.
+  [[1,C[0]],[-1,C[C.length-1]]].forEach(([dir,c])=>{ const E=[]; for(let k=c-dir;k>=0&&k<L.length;k-=dir) if(out.has(L[k].r)) E.push(k); if(!E.length) return;
+    let wc=0,last=c; for(let k=c;k>=0&&k<L.length&&Math.abs(L[k].n-L[last].n)<=30;){ wc+=L[k].w; last=k; k=nb(k,dir,core); if(k<0) break; }
+    const we=E.reduce((s2,k)=>s2+L[k].w,0), e=E[0]; if(sure(L[c].r)&&sure(L[E[0]].r)){ E.forEach(k=>out.delete(L[k].r)); return; } if(we<wc*.4||sure(L[c].r)) return;
+    E.forEach(k=>out.delete(L[k].r)); const first=dir>0?e:c, second=dir>0?c:e, V=k=>({k:'amb',lo:D(first),hi:D(second),sug:null});
+    if(sure(L[e].r)) out.set(L[c].r,{k:'ord',lo:dir>0?D(e):null,hi:dir>0?null:D(e),sug:dateSug(D(c),dir>0?D(e):null,dir>0?null:D(e))}); else { out.set(L[e].r,V(e)); out.set(L[c].r,V(c)); } });
+  // Lange Pause, die auch ein Lesefehler sein koennte: an der Grenze nachfragen
+  const M=[...inn].sort((a,b)=>a-b).filter(k=>!out.has(L[k].r)); if(dense) for(let q=1;q<M.length;q++){ const a=M[q-1],b=M[q]; if(L[b].n-L[a].n<=60||sure(L[a].r)&&sure(L[b].r)) continue;
+    const back=q<M.length-q, k=back?a:b, ask=(k,b2)=>{ const lo=b2?null:D(a),hi=b2?D(b):null,sug=dateSug(D(k),lo,hi,21); if(sure(L[k].r)||!sug||!sug.like) return false; out.set(L[k].r,{k:'gap',lo,hi,sug}); return true; }; ask(k,back)||ask(back?b:a,!back); }
+  return out; }
+function checkDates(){ const sc=ui.scan; if(!sc||!sc.rows) return; const today=dayN(todayIso()); sc.pageOrd=[];
+  sc.rows.forEach(r=>r.dx=null);
+  const all=sc.rows.filter(r=>isoOk(r.date)), ok=all.filter(r=>dayN(r.date)<=today); let grps=[...new Set(ok.map(r=>r.grp))];
+  const run=()=>findDx(grps.flatMap(g=>ok.filter(r=>r.grp===g)).map(r=>({r,n:dayN(r.date),w:sure(r)?3:1})));
+  let out=run();
+  // Faellt eine ganze Seite heraus, ohne dass Lesefehler das erklaeren, wurden die Seiten in anderer Reihenfolge fotografiert.
+  const med=g=>{ const v=ok.filter(r=>r.grp===g).map(r=>dayN(r.date)).sort((a,b)=>a-b); return v[v.length>>1]; };
+  const swapped=g=>{ const R=ok.filter(r=>r.grp===g), k=grps.indexOf(g), nb=[grps[k-1],grps[k+1]].filter(x=>x!=null).map(x=>ok.filter(r=>r.grp===x)); if(!R.some(r=>out.has(r))) return false;
+    const lo=k>0?ok.filter(r=>r.grp===grps[k-1]).map(r=>r.date).sort().pop():null, hi=k<grps.length-1?ok.filter(r=>r.grp===grps[k+1]).map(r=>r.date).sort()[0]:null;
+    const back=lo&&R.every(r=>r.date<lo)||hi&&R.every(r=>r.date>hi); if(!back) return false;
+    const fits=(X,l,h)=>X.every(r=>{ const s=dateSug(r.date,l,h); return s&&s.like; });
+    return !fits(R,lo,hi)&&!nb.some((X,q)=>fits(X,q===0&&k>0?null:R.map(r=>r.date).sort().pop(),q===0&&k>0?R.map(r=>r.date).sort()[0]:null)); };
+  if(grps.length>1){ const off=grps.filter(swapped); if(off.length){ grps=[...grps].sort((a,b)=>med(a)-med(b)); out=run(); sc.pageOrd=off.length===2&&grps.length===2?[Math.max(...off)]:off; } }
+  // Anschluss an das Logbuch: Liegen alle neuen Fluege davor und ein Lesefehler wuerde es erklaeren, nachfragen
+  const book=sc.book||S.activeBook, La=S.flights.filter(f=>(f.book||S.activeBook)===book&&f.date<=todayIso()).map(f=>f.date).sort().pop(), open=ok.filter(r=>!sure(r));
+  if(La&&open.length&&!sc.rows.some(r=>r.dup||r.ok&&r.date<La)&&open.every(r=>{ const s=r.date<La&&dateSug(r.date,La,null,45); return r._s=s&&s.like&&s.d.slice(5)!==r.date.slice(5)?s:null; })){ out=new Map(); open.forEach(r=>out.set(r,{k:'log',lo:La,hi:null,sug:r._s})); }
+  open.forEach(r=>delete r._s);
+  out.forEach((v,r)=>r.dx=v);
+  all.filter(r=>!ok.includes(r)).forEach(r=>{ const i=sc.rows.indexOf(r), fine=x=>ok.includes(x)&&!x.dx, a=[...sc.rows.slice(0,i)].reverse().find(fine), b=sc.rows.slice(i+1).find(fine), lo=a?a.date:null, hi=b?b.date:null;
+    r.dx={k:'fut',lo,hi,sug:lo||hi?dateSug(r.date,lo,hi):null}; });
+  sc.rows.forEach(r=>{ if(!r.ok) r.flag=hasWarn(r); }); }
+const hasWarn=r=>r.dup?!!r.dx&&!r.ok:rowMsgs(r).some(x=>x[0]==='warn'||x[0]==='bad');
+const oldOpen=()=>ui.scan.rows.filter(r=>r.old&&!r.oldDo&&r.on);
+const sugAll=()=>ui.scan.rows.filter(x=>x.dx&&x.dx.sug&&x.dx.k!=='gap'&&!x.ok);
+const dxTxt=r=>(r.dup?'Steht so im Logbuch. ':'')+dxTx(r);
+function dxTx(r){ const x=r.dx, d=dsh(r.date), nb=[x.lo?'davor '+dsh(x.lo):'',x.hi?'danach '+dsh(x.hi):''].filter(Boolean).join(', ');
+  if(x.k==='amb') return `Hier springt das Datum zurück: ${dsh(x.lo)} → ${dsh(x.hi)}. Eines von beiden ist vermutlich falsch gelesen.`;
+  if(x.k==='gap') return `Lange Pause: ${x.hi?d+' → '+dsh(x.hi):dsh(x.lo)+' → '+d}. Stimmt das, oder ist es der ${dsh(x.sug.d)}?`;
+  if(x.k==='log') return `Datum ${d} liegt vor deinem letzten Flug im Logbuch (${dsh(x.lo)}). Ist das ein Nachtrag, oder ist es der ${dsh(x.sug.d)}?`;
+  return (x.k==='fut'?`Datum ${d} liegt in der Zukunft`:`Datum ${d} passt nicht in die Reihenfolge`)+(nb?` (${nb})`:'')+'.'+(x.sug?` Vielleicht ${dsh(x.sug.d)}?`:''); }
+function setDate(r,d,why){ if(!d||r.date===d) return; r.snap.push(`Datum ${why}: ${dsh(r.date)||'leer'} → ${dsh(d)}.`); r.date=d; r.unc=r.unc.filter(k=>k!=='date'); r.dx=null; if(why==='angepasst') r.man=true; }
 const DITTO=/^(["“”„〃'`]+|,,|-+|—|–|dto\.?|do\.?|ditto|id\.?)$/i;
-function smartDate(raw,guess,prev){
-  const s=String(raw||'').trim(), g=isoOk(guess);
+function smartDate(raw,guess,prev,next){
+  const s=String(raw||'').trim(), g=isoOk(guess), near=x=>!prev||Math.abs(dayN(x)-dayN(prev))<=400;
   if(prev&&DITTO.test(s)) return prev;
   let d,m,y,mm;
   if((mm=s.match(/^(\d{4})\s*[-.\/]\s*(\d{1,2})\s*[-.\/]\s*(\d{1,2})$/))){ y=+mm[1]; m=+mm[2]; d=+mm[3]; }
   else if((mm=s.match(/^(\d{1,2})\s*[.\/\-, ]\s*(\d{1,2})(?:\s*[.\/\-, ]\s*(\d{2}|\d{4}))?\s*\.?$/))){ d=+mm[1]; m=+mm[2]; if(mm[3]) y=+mm[3]; }
-  else if((mm=s.match(/^(\d{1,2})\.?$/))&&(prev||g)){ const ref=(prev||g).split('-'); d=+mm[1]; y=+ref[0]; m=+ref[1]; if(prev&&d<+ref[2]){ m++; if(m>12){ m=1; y++; } } }
+  else if((mm=s.match(/^(\d{1,2})\.?$/))&&(prev||g)){ if(g&&+g.slice(8)===+mm[1]&&near(g)) return g; const ref=(prev||g).split('-'); d=+mm[1]; y=+ref[0]; m=+ref[1]; if(prev&&d<+ref[2]){ m++; if(m>12){ m=1; y++; } } }
   if(!d||!m) return g;
   if(m>12&&d<=12) [d,m]=[m,d];
   if(y!=null&&y<100) y+=2000;
-  if(y==null){ const ref=prev||g; if(ref){ y=+ref.slice(0,4); if(prev&&m<+prev.slice(5,7)-6) y++; } else { y=new Date().getFullYear(); if(`${y}-${pad2(m)}-${pad2(d)}`>todayIso()) y--; } }
+  if(y==null&&g&&g.slice(5)===pad2(m)+'-'+pad2(d)&&near(g)) return g;
+  if(y==null){ const ref=prev||g; if(ref){ y=+ref.slice(0,4); if(prev&&m<+prev.slice(5,7)-6&&(!next||!next.length||next.filter(x=>x<+prev.slice(5,7)-6).length*2>=next.length)&&`${y+1}-${pad2(m)}-${pad2(d)}`<=todayIso()) y++; } else { y=new Date().getFullYear(); if(`${y}-${pad2(m)}-${pad2(d)}`>todayIso()) y--; } }
   const out=`${y}-${pad2(m)}-${pad2(d)}`, dt=new Date(out+'T12:00:00');
   if(isNaN(dt)||dt.getMonth()+1!==m) return g;
   return out; }
-function fixDates(rows,prev){ rows.forEach(r=>{ const d=smartDate(r.dateRaw,r.dateGuess,prev); if(d){ if(r.date&&r.date!==d&&!r.ver.includes('date')) r.unc.includes('date')||null; r.date=d; prev=d; } else { r.date=''; if(!r.unc.includes('date')) r.unc.push('date'); } }); return prev; }
+function fixDates(rows,prev){ const mo=r=>{ const m=String(r.dateRaw||'').match(/^\d{1,2}\s*[.\/\-, ]\s*(\d{1,2})(?!\d)/); return m?+m[1]:0; };
+  rows.forEach((r,i)=>{ const d=smartDate(r.dateRaw,r.dateGuess,prev,rows.slice(i+1,i+8).map(mo).filter(Boolean)); if(d){ if(r.date&&r.date!==d&&!r.ver.includes('date')) r.unc.includes('date')||null; r.date=d; prev=d; } else { r.date=''; if(!r.unc.includes('date')) r.unc.push('date'); } }); return prev; }
 function inferTimes(r){ const o=hmToMin(r.out),i=hmToMin(r.inn);
   if(i==null&&o!=null&&r.tot){ r.inn=minToHm(o+r.tot); if(!r.inf.includes('inn')) r.inf.push('inn'); }
   else if(o==null&&i!=null&&r.tot){ r.out=minToHm(i-r.tot); if(!r.inf.includes('out')) r.inf.push('out'); }
@@ -2146,7 +2217,8 @@ function mapScanRow(r,grp){
   row.orig={reg:row.reg,dep:row.dep,arr:row.arr}; snapKnown(row);
   ['out','inn'].forEach(k=>{ if(r[k]&&!row[k]&&!row.unc.includes(k)) row.unc.push(k); });
   inferTimes(row); fnFrom(row); return row; }
-function finishRow(row){ markDup(row); if(row.dup) row.on=false; row.flag=!row.dup&&rowMsgs(row).some(x=>x[0]==='warn'||x[0]==='bad'); return row; }
+const reDup=r=>{ const was=r.dup; markDup(r); if(r.dup&&!was){ if(r.on) r.offDup=true; r.on=false; } else if(!r.dup&&was&&r.offDup){ r.on=true; r.offDup=false; } };
+function finishRow(row){ reDup(row); row.flag=hasWarn(row); return row; }
 function normCarry(c){ if(!c||typeof c!=='object') return null; const pd=v=>parseDur(String(v||''));
   const o={all:pd(c.total),PIC:pd(c.pic),DUAL:pd(c.dual),SIC:pd(c.cop),night:pd(c.night),ifr:pd(c.ifr),ld:+c.ldDay||0,ln:+c.ldNight||0}; return o.all?o:null; }
 function scanErr(code){ return ({cancelled:'Abgebrochen.',not_granted:'Du hast der Seite nicht erlaubt, Claude zu fragen.',rate_limited:'Gerade zu viele Anfragen. Versuch es gleich nochmal.',
@@ -2209,10 +2281,10 @@ function rowCrop(g,y,yFirst){
   [[0,1],[c.width,-1]].forEach(([px,dir])=>{ x.beginPath(); x.moveTo(px,my-rh); x.lineTo(px+dir*16,my); x.lineTo(px,my+rh); x.fill(); });
   return new Promise(r=>c.toBlob(r,'image/jpeg',.92)); }
 function needsCheck(r,pageBad){ if(r.dup) return false; const b=blockMin(r);
-  return r.unc.length||r.inf.length||rowMissing(r).length||(r.tot&&b&&Math.abs(b-r.tot)>1)||r.fn==='SPIC'||pageBad; }
+  return r.dx||r.unc.length||r.inf.length||rowMissing(r).length||(r.tot&&b&&Math.abs(b-r.tot)>1)||r.fn==='SPIC'||pageBad; }
 function verifyAsk(r){ const q=[], t=v=>v||'leer';
   q.push(`Zeile ${r.line||'?'} (Datum gelesen "${r.dateRaw||'leer'}", ${r.dep||'?'} → ${r.arr||'?'}):`);
-  q.push(`- date: gelesen "${r.dateRaw||'leer'}", gedeutet ${r.date||'unbekannt'}. Gib YYYY-MM-DD.`);
+  q.push(`- date: gelesen "${r.dateRaw||'leer'}", gedeutet ${r.date||'unbekannt'}. Gib YYYY-MM-DD.${r.dx?` Achtung: Dieses Datum passt nicht zu den Nachbarzeilen (${[r.dx.lo?'davor '+r.dx.lo:'',r.dx.hi?'danach '+r.dx.hi:''].filter(Boolean).join(', ')||'liegt in der Zukunft'}). Vergleiche Tag und Monat besonders genau, vor allem 9 und 5, 1 und 7, 3 und 8. Steht dort wirklich dieses Datum, bestätige es.`:''}`);
   q.push(`- out (Off-Block) gelesen ${t(r.out)}${r.inf.includes('out')?' (berechnet)':''}; inn (On-Block) gelesen ${t(r.inn)}${r.inf.includes('inn')?' (berechnet aus Off-Block + Gesamtzeit)':''}; total gelesen ${r.tot?durIn(r.tot):'leer'}. Off-Block + total muss On-Block ergeben. Lies alle drei genau.`);
   ['dep','arr','reg','type','ldDay','ldNight'].filter(k=>r.unc.includes(k)||!r[k==='ldDay'?'ld':k==='ldNight'?'ln':k]&&['dep','arr','reg'].includes(k)).forEach(k=>q.push(`- ${k}: gelesen "${r[k==='ldDay'?'ld':k==='ldNight'?'ln':k]||'leer'}".`));
   if(r.fn==='SPIC'||r.unc.includes('picName')) q.push(`- picName: gelesen "${r.picName||'leer'}". Steht dort der Pilot selbst${S.profile.name?` (${S.profile.name})`:''}? Dann "SELF".`);
@@ -2225,7 +2297,7 @@ Antworte NUR mit JSON: {"rows":[{"line":1,"date":{"v":"YYYY-MM-DD","p":0.9},"out
 function applyVerify(r,a){ if(!a||typeof a!=='object') return; const ok=k=>a[k]&&a[k].v!=null&&String(a[k].v).trim()!=='', P=k=>+a[k].p||0;
   const drop=k=>{ r.unc=r.unc.filter(x=>x!==k&&!(k==='total'&&x==='dur')&&!(k==='picName'&&x==='crew')); r.inf=r.inf.filter(x=>x!==k); if(!r.ver.includes(k)) r.ver.push(k); };
   const setF=(k,val,field)=>{ if(val===''||val==null) return; if(P(k)>=0.7){ r[field]=val; drop(k); } else { if(!r[field]) r[field]=val; if(!r.unc.includes(k)) r.unc.push(k); } };
-  if(ok('date')) setF('date',smartDate(String(a.date.v),String(a.date.v),r.date),'date');
+  if(ok('date')){ const was=r.date; setF('date',smartDate(String(a.date.v),String(a.date.v),r.date),'date'); if(was&&r.date!==was) r.snap.push(`Datum beim Nachlesen geändert: ${dsh(was)} → ${dsh(r.date)}.`); }
   if(ok('out')) setF('out',normT(a.out.v),'out');
   if(ok('inn')) setF('inn',normT(a.inn.v),'inn');
   if(ok('total')) setF('total',parseDur(String(a.total.v)),'tot');
@@ -2235,7 +2307,7 @@ function applyVerify(r,a){ if(!a||typeof a!=='object') return; const ok=k=>a[k]&
   if(ok('picName')) setF('picName',String(a.picName.v).trim(),'picName');
   inferTimes(r); fnFrom(r); }
 async function readPage(sample,max,gi){ const sc=ui.scan,g=sc.groups[gi], n=sc.groups.length;
-  const ask=(prompt,images)=>sample.json(prompt,{images,modelTier:'complex',signal:sc.ctl.signal,cache:false});
+  const ask=scanAsk(sample);
   sc.rows=sc.rows.filter(r=>r.grp!==gi+1); sc.checks=sc.checks.filter(c=>c.grp!==gi+1);
   const imgs=g.imgs.slice(0,max); let res=null,err=null;
   for(let a=0;a<2&&!res;a++){ if(sc.ctl.signal.aborted) return;
@@ -2243,12 +2315,13 @@ async function readPage(sample,max,gi){ const sc=ui.scan,g=sc.groups[gi], n=sc.g
     try{ res=await ask(scanPrompt(sc.fmt,g.two&&imgs.length===2),imgs); if(!res||!Array.isArray(res.flights)) { err={code:'invalid_json'}; res=null; } }catch(e){ if(e&&e.code==='cancelled') return; err=e; } }
   if(!res){ sc.checks.push({grp:gi+1,pt:null,url:g.url,url2:g.url2||'',fail:true,err:scanErr(err&&err.code)}); return; }
   const prev=sc.rows.filter(r=>r.grp<gi+1).map(r=>r.date).filter(Boolean).pop()||null;
-  const rows=res.flights.map(r=>mapScanRow(r,gi+1)); fixDates(rows,prev); sc.rows.push(...rows); sc.rows.sort((a,b)=>a.grp-b.grp||a.line-b.line);
+  const rows=res.flights.map(r=>mapScanRow(r,gi+1)); fixDates(rows,prev); rows.forEach(r=>r.d0=r.date); sc.rows.push(...rows); sc.rows.sort((a,b)=>a.grp-b.grp||a.line-b.line);
   if(!sc.carry&&res.carry) sc.carry=normCarry(res.carry);
   const rp=parseInt(res.rowsPerPage); if(rp>=5&&rp<=40) sc.rppSeen.push(rp);
   sc.checks.push({grp:gi+1,pt:res.pageTotal&&typeof res.pageTotal==='object'?res.pageTotal:null,url:g.url,url2:g.url2||''}); sc.checks.sort((a,b)=>a.grp-b.grp);
   // gezielt nachpruefen
-  const pc=pageCmp(gi+1), todo=rows.filter(r=>needsCheck(r,pc.bad>0)).slice(0,24); if(!todo.length) return;
+  checkDates(); const pc=pageCmp(gi+1); await verifyRows(ask,max,gi,rows.filter(r=>needsCheck(r,pc.bad>0)).sort((a,b)=>(b.dx?1:0)-(a.dx?1:0)).slice(0,24)); }
+async function verifyRows(ask,max,gi,todo){ if(!todo.length) return; const sc=ui.scan,g=sc.groups[gi],n=sc.groups.length,rows=sc.rows.filter(r=>r.grp===gi+1),imgs=g.imgs.slice(0,max);
   const yFirst=Math.min(...rows.map(r=>r.y).filter(v=>v!=null)), withY=isFinite(yFirst)?todo.filter(r=>r.y!=null):[], noY=todo.filter(r=>!withY.includes(r));
   const batches=[]; for(let k=0;k<withY.length;k+=Math.min(4,max)) batches.push({rows:withY.slice(k,k+Math.min(4,max)),crops:true});
   for(let k=0;k<noY.length;k+=8) batches.push({rows:noY.slice(k,k+8),crops:false});
@@ -2256,9 +2329,15 @@ async function readPage(sample,max,gi){ const sc=ui.scan,g=sc.groups[gi], n=sc.g
     sc.prog={i:gi*2+1+(bi+.5)/batches.length,n:n*2,label:`Unsichere Werte werden nachgeprüft${n>1?' · Seite '+(gi+1):''}`}; render(false);
     try{ const im=bt.crops?await Promise.all(bt.rows.map(r=>rowCrop(g,r.y,yFirst))):imgs;
       const r2=await ask(verifyPrompt(bt.rows,bt.crops),im), ans=Array.isArray(r2&&r2.rows)?r2.rows:[];
-      bt.rows.forEach((r,k)=>applyVerify(r,ans.find(a=>+a.line===r.line&&r.line)||ans[k]));
-    }catch(e){ if(e&&e.code==='cancelled') return; } } }
-async function scanFinish(){ const sc=ui.scan; sc.rows.forEach(finishRow);
+      bt.rows.forEach((r,k)=>{ if(r.dx) r.dv=true; applyVerify(r,ans.find(a=>+a.line===r.line&&r.line)||ans[k]); });
+    }catch(e){ if(e&&e.code==='cancelled') return; } }
+  // Wiederholungszeichen folgen der korrigierten Zeile darueber
+  rows.forEach((r,k)=>{ const p=rows[k-1]; if(p&&r.dx&&!r.ok&&!r.man&&DITTO.test(r.dateRaw)&&p.date) setDate(r,p.date,'wie in der Zeile darüber'); }); checkDates(); }
+/* Erst wenn alle Seiten gelesen sind, ist auch die Seite danach bekannt */
+async function verifyLate(sample,max){ const sc=ui.scan; sc.rows.forEach(r=>{ if(!r.ok) reDup(r); }); checkDates();
+  for(let k=0;k<3&&sc.rows.some(r=>r.dx&&!r.dv&&!r.ok&&!r.man);k++) for(let gi=0;gi<sc.groups.length&&!sc.ctl.signal.aborted;gi++) await verifyRows(scanAsk(sample),max,gi,sc.rows.filter(r=>r.grp===gi+1&&r.dx&&!r.dv&&!r.ok&&!r.man).slice(0,24)); }
+const scanAsk=sample=>(prompt,images)=>sample.json(prompt,{images,modelTier:'complex',signal:ui.scan.ctl.signal,cache:false});
+async function scanFinish(){ const sc=ui.scan; checkDates(); sc.rows.forEach(r=>{ if(!r.ok) finishRow(r); }); checkDates();
   if(sc.rppSeen.length){ const cnt={}; sc.rppSeen.forEach(x=>cnt[x]=(cnt[x]||0)+1); sc.rppDet=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]; }
   { const B=bookOf(sc.book)||activeBook(); if(!sc.rppSet) sc.rpp=B&&B.rowsAuto===false?(B.rows||12):(sc.rppDet||(B&&B.rows)||12); }
   sc.ctl=null; sc.step=sc.checks.length?'review':'setup'; if(sc.step==='setup'&&!sc.err) sc.err='Das Auslesen wurde abgebrochen.';
@@ -2269,22 +2348,27 @@ async function runScan(){ const sc=ui.scan; if(!sc||!sc.files.length) return;
   if(!max){ sc.err=scanErr('images_unavailable'); render(false); return; }
   sc.step='reading'; sc.err=''; sc.prog={i:0,n:0,label:'Fotos werden vorbereitet'}; sc.ctl=new AbortController(); render(false);
   try{ sc.groups=await scanGroups(); }catch(e){ sc.step='setup'; sc.err='Ein Foto konnte nicht geöffnet werden.'; render(false); return; }
-  sc.rows=[]; sc.carry=null; sc.checks=[]; sc.page=null; sc.open=null; sc.rppSeen=[]; sc.rppDet=0; sc.rppSet=false;
+  sc.rows=[]; sc.pageOrd=[]; sc.carry=null; sc.checks=[]; sc.page=null; sc.open=null; sc.rppSeen=[]; sc.rppDet=0; sc.rppSet=false;
   for(let gi=0;gi<sc.groups.length;gi++){ if(sc.ctl.signal.aborted) break; await readPage(sample,max,gi); }
+  if(!sc.ctl.signal.aborted) await verifyLate(sample,max);
   scanFinish(); }
 async function retryPage(gi){ const sc=ui.scan, sample=await sampleFn(); if(!sample) return; const lim=await sample.limits().catch(()=>null), max=lim&&lim.images?lim.images.maxCount:0; if(!max) return;
-  syncScan(); sc.step='reading'; sc.ctl=new AbortController(); render(false); await readPage(sample,max,gi); sc.page=gi+1; sc.open=null; scanFinish(); }
+  syncScan(); sc.step='reading'; sc.ctl=new AbortController(); render(false); const g=gi+1, oR=sc.rows.filter(r=>r.grp===g), oC=sc.checks.find(c=>c.grp===g);
+  await readPage(sample,max,gi); const c=sc.checks.find(x=>x.grp===g), stop=sc.ctl.signal.aborted, back=oC&&!oC.fail&&(!c||c.fail)||oC&&!c;
+  if(back){ sc.rows=[...sc.rows.filter(r=>r.grp!==g),...oR].sort((a,b)=>a.grp-b.grp||a.line-b.line); sc.checks=[...sc.checks.filter(x=>x.grp!==g),oC].sort((a,b)=>a.grp-b.grp); }
+  else if(!stop) await verifyLate(sample,max);
+  sc.page=g; sc.open=null; scanFinish(); if(back) toast(stop?'Gestoppt. Die bisherigen Flüge sind noch da.':'Das hat nicht geklappt. Die bisherigen Flüge sind noch da.'); }
 const SCF=[['date','Datum'],['reg','Kennzeichen'],['dep','Von'],['out','Off-Block'],['arr','Nach'],['inn','On-Block'],['type','Muster'],['crew','Name PIC / Lehrer']];
 function syncScan(){ const sc=ui.scan; if(!sc||sc.step!=='review') return; const g=id=>{ const e=$('#'+id); return e?e.value:null; };
-  sc.rows.forEach((r,i)=>{ SCF.forEach(([k])=>{ const v=g(`sc-${i}-${k}`); if(v==null) return; r[k]=['dep','arr','reg'].includes(k)?v.toUpperCase().trim():(k==='out'||k==='inn')?normT(v):v.trim(); });
+  sc.rows.forEach((r,i)=>{ SCF.forEach(([k])=>{ const v=g(`sc-${i}-${k}`); if(v==null) return; const was=r[k]; r[k]=['dep','arr','reg'].includes(k)?v.toUpperCase().trim():(k==='out'||k==='inn')?normT(v):v.trim(); if(k==='date'&&r.date!==was){ r.man=!!r.date; r.unc=r.unc.filter(x=>x!=='date'); if(r.ok){ r.ok=false; r.okMsgs=[]; } } if(r[k]!==was&&['date','dep','arr','reg','out','inn'].includes(k)) reDup(r); });
     const fn=g(`sc-${i}-fn`); if(fn) r.fn=fn; const ld=g(`sc-${i}-ld`),ln=g(`sc-${i}-ln`),du=g(`sc-${i}-dur`); if(ld!=null) r.ld=+ld||0; if(ln!=null) r.ln=+ln||0; if(du!=null) r.dur=parseDur(du);
     r.dur=blockMin(r)||r.dur||0; });
-  if(sc.carry) CARRY.forEach(([k,,isT])=>{ const v=g('scc-'+k); if(v!=null) sc.carry[k]=isT?parseDur(v):(parseInt(v)||0); }); }
-function importScan(){ syncScan(); const sc=ui.scan,lt=sc.tz==='LT'; let n=0,skip=0; const lastOf={};
+  if(sc.carry) CARRY.forEach(([k,,isT])=>{ const v=g('scc-'+k); if(v!=null) sc.carry[k]=isT?parseDur(v):(parseInt(v)||0); }); checkDates(); }
+function importScan(){ syncScan(); const sc=ui.scan,lt=sc.tz==='LT'; let n=0,skip=0,fixed=0; const lastOf={};
   sc.rows.forEach((r,i)=>{ if(!r.on) return; if(rowMissing(r).length){ skip++; return; }
     const dep=resolveIcao(r.dep),arr=resolveIcao(r.arr);
     if(r.orig){ S.scanFix=S.scanFix||[]; [['reg',r.reg],['dep',dep],['arr',arr]].forEach(([k,v])=>{ const a=r.orig[k]; if(a&&v&&a!==v&&!S.scanFix.some(x=>x.a===a&&x.b===v)) S.scanFix.push({a,b:v}); }); if(S.scanFix.length>40) S.scanFix=S.scanFix.slice(-40); }
-    const sout=toUtcIf(r.out,dep,r.date,lt);
+    const sout=toUtcIf(r.out,dep,r.date,lt), old=r.oldDo==='fix'&&r.old&&S.flights.find(f=>f.id===r.old); if(old){ if(lt) [['out',dep],['inn',arr]].forEach(([k,ap])=>{ const m=hmToMin(old[k]); if(m!=null) old[k]=minToHm(m+tzOffset(tzOf(ap),old.date)-tzOffset(tzOf(ap),r.date)); }); old.date=lt?utcDate(r.date,sout,dep):r.date; delete old.sig; n++; fixed++; lastOf[r.grp]=old; return; }
     const f={id:'i'+Date.now()+'-'+i,book:sc.book||S.activeBook,date:lt?utcDate(r.date,sout,dep):r.date,reg:r.reg,type:r.type,dep,arr,stops:[],out:toUtcIf(r.out,dep,r.date,lt),inn:toUtcIf(r.inn,arr,r.date,lt),dur:r.dur,fn:r.fn,ld:r.ld,ln:r.ln,
       crew:r.crew,note:r.rem,night:r.night,ifr:r.ifr,pf:'',track:null,photos:[],ctr:false,cs:null,ce:null,src:'scan'};
     const a=acOf(f.reg); if(!a) S.aircraft.push({reg:f.reg,type:f.type||NOTYPE,photo:''}); else if(f.type&&!realType(a)) a.type=f.type;
@@ -2294,7 +2378,7 @@ function importScan(){ syncScan(); const sc=ui.scan,lt=sc.tz==='LT'; let n=0,ski
   if(n&&sc.rpp){ const B=bookOf(sc.book)||activeBook(); if(sc.rppSet){ B.rows=sc.rpp; B.rowsAuto=false; } else if(B.rowsAuto!==false&&sc.rppDet){ B.rows=sc.rppDet; B.rowsDet=true; } }
   if(n&&S.sample) dropSample(); save();
   if(skip&&!n){ toast('Die ausgewählten Flüge sind noch unvollständig. Rot markierte Felder ergänzen.'); render(false); return; }
-  ui.hist=[]; ui.book=sc.book||S.activeBook; ui.scan=null; ui.view=null; ui.tab='flights'; ui.fview='list'; ui.open=null; render(); toast(n+(n===1?' Flug':' Flüge')+' übernommen'+(skip?', '+skip+' unvollständig übersprungen':'')); }
+  ui.hist=[]; ui.book=sc.book||S.activeBook; ui.scan=null; ui.view=null; ui.tab='flights'; ui.fview='list'; ui.open=null; render(); toast(n+(n===1?' Flug':' Flüge')+' übernommen'+(fixed?', davon '+fixed+' im Logbuch korrigiert':'')+(skip?', '+skip+' unvollständig übersprungen':'')); }
 function scanView(){ const sc=ui.scan;
   const top=`<div class="topbar"><button class="link" data-act="scan-cancel" style="text-decoration:none;justify-self:start">Abbrechen</button><span class="ttl">Papierlogbuch</span><span></span></div>`;
   const tzSeg=`<div class="seg"><button data-act="scan-tz" data-v="UTC" aria-pressed="${sc.tz==='UTC'}">UTC</button><button data-act="scan-tz" data-v="LT" aria-pressed="${sc.tz==='LT'}">Lokalzeit</button></div>`;
@@ -2315,10 +2399,10 @@ function scanView(){ const sc=ui.scan;
       const fl=sc.rows.filter(x=>x.flag), fi=fl.indexOf(r), nextF=sc.rows.slice(i+1).find(x=>x.flag&&!x.ok)||sc.rows.find(x=>x.flag&&!x.ok&&x!==r), prevF=[...sc.rows.slice(0,i)].reverse().find(x=>x.flag);
       return back('scan-back','Seite '+r.grp)+`<div class="wrap" style="padding-top:8px;padding-bottom:110px">
         <div class="sfhead"><div><span class="muted small">${fi>=0?`Hinweis ${fi+1} von ${fl.length}`:`Flug ${k+1} von ${pr.length}`} · Seite ${r.grp}, Zeile ${r.line||k+1}</span><h1 class="lt mono" style="margin-top:4px">${esc(r.dep||'?')} → ${esc(r.arr||'?')}</h1><span class="muted">${fdate(r)}${r.reg?' · '+esc(r.reg):''}</span></div><span class="pill" style="--c:${stC}">${stL}</span></div>
-        ${ms.length?`<div class="card stack" style="gap:8px"><b>Hinweise</b>${msgList(ms)}</div>`:''}
+        ${ms.length?`<div class="card stack" style="gap:8px"><b>Hinweise</b>${msgList(ms)}${r.old&&!r.oldDo?`<button class="btn sm" style="align-self:flex-start" data-act="scan-old" data-v="fix">Derselbe, Datum korrigieren</button><button class="btn sm" style="align-self:flex-start" data-act="scan-old" data-v="new">Eigener Flug, neu eintragen</button>${oldOpen().length>1?`<button class="link" style="align-self:flex-start" data-act="scan-old" data-v="all">Alle ${oldOpen().length} im Logbuch korrigieren</button>`:''}`:''}${r.dx&&r.dx.sug&&!r.ok?(()=>{ const nS=r.dx.k==='gap'?0:sugAll().length; return `<button class="btn sm" style="align-self:flex-start" data-act="scan-dsug">${r.dup?'Datum im Logbuch':'Datum'} auf ${dsh(r.dx.sug.d)} ändern</button>${nS>1?`<button class="link" style="align-self:flex-start" data-act="scan-dsug" data-v="all">Alle ${nS} Datumsvorschläge übernehmen</button>`:''}`; })():''}</div>`:''}
         ${r.ok&&r.okMsgs&&r.okMsgs.length?`<div class="card stack donecard" style="gap:8px"><b>Von dir bestätigt</b><ul class="msgs">${r.okMsgs.map(([t,x])=>`<li class="done">${esc(x)}</li>`).join('')}</ul><button class="link" data-act="scan-unok" style="align-self:flex-start">Doch nochmal prüfen</button></div>`:''}
         ${!ms.length&&!(r.ok&&r.okMsgs&&r.okMsgs.length)?`<div class="pagecheck" style="--c:var(--ok)"><i></i><span>Keine Auffälligkeiten in diesem Flug.</span></div>`:''}
-        <button class="card srh" data-act="scan-toggle" data-v="${i}" aria-pressed="${r.on}"><span class="check">${r.on?'✓':''}</span><span class="srt"><b>${r.on?'Wird übernommen':'Wird ausgelassen'}</b><span class="muted small">${r.on?'Tippen, um diesen Flug auszulassen.':'Tippen, um ihn doch zu übernehmen.'}</span></span><span></span></button>
+        <button class="card srh" data-act="scan-toggle" data-v="${i}" aria-pressed="${r.on}"><span class="check">${r.on?'✓':''}</span><span class="srt"><b>${r.on?'Wird übernommen':r.dup?'Steht schon im Logbuch':'Wird ausgelassen'}</b><span class="muted small">${r.on?'Tippen, um diesen Flug auszulassen.':r.dup?'Wird nicht doppelt übernommen.':'Tippen, um ihn doch zu übernehmen.'}</span></span><span></span></button>
         <div class="card scanrow"><div class="form">${SCF.map(([kk,l])=>`<label class="field${cls(r,kk)}"><span>${l}</span>${kk==='out'||kk==='inn'?timeInputHtml(`sc-${i}-${kk}`,r[kk],kk,i,sc.tz==='UTC'?'UTC':'Lokal'):`<input id="sc-${i}-${kk}" ${kk==='date'?'type="date"':''} class="${['dep','arr','reg'].includes(kk)?'mono':''}" value="${esc(r[kk])}" autocomplete="off">`}</label>`).join('')}
           <label class="field"><span>Funktion</span>${fsel(i,r.fn)}</label>
           <label class="field${cls(r,'dur')}"><span>Gesamtzeit</span><input id="sc-${i}-dur" class="mono" value="${r.dur?durIn(r.dur):''}" placeholder="0:00"></label>
@@ -2345,7 +2429,7 @@ function scanView(){ const sc=ui.scan;
           return `<div class="sfl${r.on?'':' off'}"><button class="tgl" data-act="scan-toggle" data-v="${i}" aria-pressed="${r.on}" aria-label="${r.on?'Auslassen':'Übernehmen'}"><span class="check">${r.on?'✓':''}</span></button>
             <button class="sflb" data-act="scan-open" data-v="${i}"><span class="sfl1"><b class="mono">${esc(r.dep||'?')} → ${esc(r.arr||'?')}</b><span class="mono">${r.dur?fmt(r.dur):'–'}</span></span>
               <span class="sfl2"><span>${fdate(r)}${r.reg?' · '+esc(r.reg):''}</span><span class="tag" style="--c:${COL[r.fn]}">${FN[r.fn]}</span></span>
-              ${r.dup?`<span class="sfm mute">Schon in deinem Logbuch</span>`:ms.length?`<span class="sfm ${ms[0][0]}">${esc(ms[0][1])}${ms.length>1?` <em>+${ms.length-1}</em>`:''}</span>`:''}</span>
+              ${r.dup&&!(r.dx&&!r.ok)?`<span class="sfm mute">Schon in deinem Logbuch</span>`:ms.length?`<span class="sfm ${ms[0][0]}">${esc(ms[0][1])}${ms.length>1?` <em>+${ms.length-1}</em>`:''}</span>`:''}</span>
               <span class="dot" style="--c:${stC}" title="${stL}"></span>${chevR}</button></div>`; }).join('')}</div>
       </div>
       <div class="savebar"><div style="grid-template-columns:1fr">${sc.page<n?`<button class="btn primary" data-act="scan-page" data-v="${sc.page+1}">Weiter zu Seite ${sc.page+1}</button>`:`<button class="btn primary" data-act="scan-back">Zurück zur Übersicht</button>`}</div></div>`; }
@@ -2359,6 +2443,7 @@ function scanView(){ const sc=ui.scan;
       ${sc.err?`<div class="hint">${esc(sc.err)}</div>`:''}
       ${warnP.length?`<div class="warnbox"><b>${warnP.length===1?'Bei Seite '+warnP[0].g:'Bei den Seiten '+warnP.map(p=>p.g).join(', ')} stimmt etwas nicht.</b><span>Die erkannten Flüge ergeben nicht die Summe aus deinem Logbuch. Tippe auf die Seite und geh die markierten Flüge durch.</span></div>`
         :pcs.every(p=>p.hasPt)?`<div class="pagecheck" style="--c:var(--ok)"><i></i><span>Alle Seitensummen stimmen mit den erkannten Flügen überein.</span></div>`:''}
+      ${(sc.pageOrd||[]).length?`<div class="hint">${sc.pageOrd.length===1?'Seite '+sc.pageOrd[0]+' liegt':'Die Seiten '+sc.pageOrd.join(', ')+' liegen'} zeitlich nicht dort, wo sie fotografiert ${sc.pageOrd.length===1?'wurde':'wurden'}. Das macht nichts, wenn du die Seiten in anderer Reihenfolge fotografiert hast. Sonst prüf dort bitte die Daten.</div>`:''}
       ${(()=>{ const f=sc.rows.filter(x=>x.flag&&!x.ok); return f.length?`<button class="btn primary lg" data-act="scan-open" data-v="${sc.rows.indexOf(f[0])}">${f.length} ${f.length===1?'Hinweis':'Hinweise'} durchgehen</button>`:''; })()}
       <div class="stack" style="gap:10px">${pcs.map(pc=>{ const nW=pc.rows.filter(r=>rowStatus(r)[2]==='warn').length,nB=pc.rows.filter(r=>rowStatus(r)[2]==='bad').length,nD=pc.rows.filter(r=>r.dup).length,nOn=pc.rows.filter(r=>r.on).length;
         return `<button class="card pagecard" data-act="scan-page" data-v="${pc.g}"><span class="pch"><span><b>Seite ${pc.g}</b><span class="muted small">${pc.rows.length} ${pc.rows.length===1?'Flug':'Flüge'}${pc.rows.length?' · '+fdate(pc.rows[0])+(pc.rows.length>1&&pc.rows[0].date!==pc.rows[pc.rows.length-1].date?' – '+fdate(pc.rows[pc.rows.length-1]):''):''}</span></span><span class="pill" style="--c:${pc.st[1]}">${pc.st[0]}</span></span>
@@ -2649,7 +2734,7 @@ function confirmHtml(){ if(!ui.confirm) return '';
     <div class="stack"><button class="btn lg" style="background:var(--bad);color:#fff" data-act="cf-discard">Verwerfen</button><button class="btn primary lg" data-act="cf-keep">Weiter bearbeiten</button></div></div></div>`; }
 function askHtml(){ const a=ui.ask; if(!a) return '';
   return `<div class="scrim" data-act="ask-no"><div class="sheet" role="alertdialog" aria-label="${esc(a.t)}" data-stop="1"><div class="grab"></div><h2>${esc(a.t)}</h2><p class="muted" style="margin:8px 0 18px">${a.x}</p>
-    <div class="stack"><button class="btn lg${a.soft?' primary':''}" ${a.soft?'':'style="background:var(--bad);color:#fff"'} data-act="ask-yes">${esc(a.b)}</button>${a.backup?'<button class="btn lg" data-act="ask-backup">Erst Sicherung speichern</button>':''}<button class="btn lg" data-act="ask-cancel">Abbrechen</button></div></div></div>`; }
+    <div class="stack"><button class="btn lg${a.soft?' primary':''}" ${a.soft?'':'style="background:var(--bad);color:#fff"'} data-act="ask-yes">${esc(a.b)}</button>${a.alt?`<button class="btn lg" data-act="ask-alt">${esc(a.alt.l)}</button>`:''}${a.backup?'<button class="btn lg" data-act="ask-backup">Erst Sicherung speichern</button>':''}<button class="btn lg" data-act="ask-cancel">Abbrechen</button></div></div></div>`; }
 function askFirst(o){ ui.ask=o; render(false); }
 const nFl=n=>n+(n===1?' Flug':' Flüge');
 function closeSheet(){ stopSilent(); const sh=document.querySelector('.scrim'); const done=()=>{ ui.picker=null; ui.wheel=null; ui.confirm=false; ui.ask=null; ui.plus=false; ui.sheet=null; ui.bk=null; render(false); };
@@ -2668,8 +2753,8 @@ document.addEventListener('click',async e=>{
   case 'fopen': if(ui.fopen||ui.filter!=='all'){ ui.fopen=false; ui.filter='all'; } else ui.fopen=true; rr(); break;
   case 'covers': go({book:null}); break;
   case 'home-list': { const t=todayIso(); go({view:'flist',flt:v==='month'?{fn:'all',title:MONL[+t.slice(5,7)-1]+' '+t.slice(0,4),from:t.slice(0,7)+'-01'}:v==='d90'?{fn:'all',title:'Letzte 90 Tage',from:addDays(t,-89)}:{fn:'all',title:'Alle Flüge'}}); break; }
-  case 'field': S.settings.fields=S.settings.fields||{}; S.settings.fields[v]=!fieldOn(v); save(); el.setAttribute('aria-pressed',String(!!fieldOn(v))); el.setAttribute('aria-checked',String(!!fieldOn(v))); break;
-  case 'fields-std': S.settings.fields={}; save(); if(ui.sheet) sheetRefresh(); else rr(); toast('Standard wiederhergestellt'); break;
+  case 'field': setField(v,!fieldOn(v)); save(); { const c=$('#fchg'),z=$('#fstd'); if(c) c.textContent=chgTxt(); if(z) z.hidden=!fieldChg(); } el.setAttribute('aria-pressed',String(!!fieldOn(v))); el.setAttribute('aria-checked',String(!!fieldOn(v))); break;
+  case 'fields-std': if(S.settings.fieldsBy) delete S.settings.fieldsBy[layKey()]; save(); if(ui.sheet) sheetRefresh(); else rr(); toast('Vorlage wiederhergestellt'); break;
   case 'fields-open': syncDraft(); ui.sheet='fields'; rr(); break;
   case 'app-add': syncDraft(); ui.draft.apps=ui.draft.apps||{}; ui.draft.apps[v]=1; rr(); break;
   case 'fuel-u': syncDraft(); ui.draft.fuelU=v; S.settings.fuelU=v; save(); rr(); break;
@@ -2710,18 +2795,27 @@ document.addEventListener('click',async e=>{
   case 'scan-retry': retryPage(+v-1); break;
   case 'scan-camera': openCam(); break;
   case 'scan-stop': if(ui.scan.ctl) ui.scan.ctl.abort(); break;
-  case 'scan-toggle': { const r=ui.scan.rows[+v]; syncScan(); r.on=!r.on; rr(); break; }
+  case 'scan-toggle': { const r=ui.scan.rows[+v]; syncScan(); r.on=!r.on; r.offDup=false; rr(); break; }
   case 'scan-page': syncScan(); ui.scan.page=+v; ui.scan.open=null; render(); scrollTo(0,0); break;
   case 'scan-open': syncScan(); ui.scan.open=+v; render(); scrollTo(0,0); break;
   case 'scan-back': syncScan(); if(ui.scan.open!=null) ui.scan.open=null; else ui.scan.page=null; render(); scrollTo(0,0); break;
   case 'scan-prev': { syncScan(); const sc=ui.scan,i=sc.open,r=sc.rows[i],pr=sc.rows.filter(x=>x.grp===r.grp),k=pr.indexOf(r), p=[...sc.rows.slice(0,i)].reverse().find(x=>x.flag);
     sc.open=p?sc.rows.indexOf(p):k>0?sc.rows.indexOf(pr[k-1]):i; render(); scrollTo(0,0); break; }
-  case 'scan-confirm': { syncScan(); const sc=ui.scan,i=sc.open,r=sc.rows[i]; r.okMsgs=rowMsgs(r).filter(x=>x[0]==='warn'||x[0]==='bad'); r.ok=true;
+  case 'scan-old': { syncScan(); const L=v==='all'?oldOpen():[ui.scan.rows[ui.scan.open]].filter(r=>r.old); L.forEach(r=>{ r.oldDo=v==='new'?'new':'fix'; }); checkDates(); render(false); toast(v==='new'?'Wird als eigener Flug eingetragen':L.length===1?'Wird im Logbuch korrigiert':nFl(L.length)+' werden im Logbuch korrigiert'); break; }
+  case 'scan-dsug': { syncScan(); const sc=ui.scan, L=v==='all'?sugAll():[sc.rows[sc.open]].filter(x=>x.dx&&x.dx.sug);
+    const inLog=L.filter(r=>r.dup&&r.dupId); inLog.forEach(r=>{ r.pin={id:r.dupId,k:pinKey(r)}; }); L.map(r=>[r,r.dx.sug.d]).forEach(([r,d])=>setDate(r,d,'angepasst')); L.forEach(reDup); inLog.forEach(r=>{ if(r.old) r.oldDo='fix'; }); checkDates();
+    render(false); toast(L.length===1?'Datum angepasst':'Datum bei '+nFl(L.length).replace('Flüge','Flügen')+' angepasst'); break; }
+  case 'scan-confirm': { const sc=ui.scan,i=sc.open,r=sc.rows[i],fl=r.flag; syncScan(); reDup(r); r.flag=fl||r.flag; r.okMsgs=rowMsgs(r).filter(x=>x[0]==='warn'||x[0]==='bad'); r.ok=true; checkDates();
     const nx=sc.rows.slice(i+1).find(x=>x.flag&&!x.ok)||sc.rows.find(x=>x.flag&&!x.ok);
     if(nx){ sc.open=sc.rows.indexOf(nx); sc.page=nx.grp; } else { sc.open=null; sc.page=null; toast('Alle Hinweise geprüft'); } render(); scrollTo(0,0); break; }
   case 'scan-unok': { const r=ui.scan.rows[ui.scan.open]; r.ok=false; r.okMsgs=[]; rr(); break; }
   case 'scan-carry': { syncScan(); const c=ui.scan.carry; S.carry=Object.assign(S.carry||{},c); save(); ui.scan.carryTaken=true; rr(); toast('Übertrag als Startsumme gespeichert'); break; }
-  case 'scan-import': importScan(); break;
+  case 'scan-import': { syncScan(); const sc=ui.scan, q=sc.rows.filter(r=>(r.on||r.dup)&&r.dx&&!r.ok), soft=q.every(r=>r.dx.k==='gap'||r.dx.k==='log'), oo=oldOpen();
+    const askOld=()=>askFirst({t:nFl(oo.length)+(oo.length===1?' steht':' stehen')+' vielleicht schon im Logbuch',x:'Strecke und Zeiten sind gleich, nur das Datum ist anders. Möglicherweise wurde es früher falsch gelesen.',b:'Erst prüfen',soft:true,go:()=>{ sc.open=sc.rows.indexOf(oo[0]); sc.page=oo[0].grp; render(); scrollTo(0,0); },alt:{l:'Als neue Flüge eintragen',go:importScan}});
+    if(!q.length&&oo.length){ askOld(); break; }
+    if(!q.length){ importScan(); break; }
+    askFirst({t:soft?'Stimmen diese Daten?':q.length===1?'Ein Datum fällt aus der Reihe':q.length+' Daten fallen aus der Reihe',x:soft?'Zwischen den Flügen liegt eine lange Pause, oder sie liegen vor deinem letzten Eintrag. Wirf kurz einen Blick darauf.':'Diese Flüge passen zeitlich nicht zu den Flügen davor und danach. Wahrscheinlich wurde eine Ziffer falsch gelesen.',b:'Erst prüfen',soft:true,
+      go:()=>{ sc.open=sc.rows.indexOf(q[0]); sc.page=q[0].grp; render(); scrollTo(0,0); },alt:{l:'Trotzdem übernehmen',go:()=>oo.length?askOld():importScan()}}); break; }
   case 'scan-cancel': ui.scan=null; ui.view=null; render(); break;
   case 'month': ui.open.has(el.dataset.k)?ui.open.delete(el.dataset.k):ui.open.add(el.dataset.k); rr(); break;
   case 'open': go({view:'detail',id:el.dataset.id}); break;
@@ -2775,7 +2869,7 @@ document.addEventListener('click',async e=>{
     if(d.after){ ui.book=null; render(false); setTimeout(()=>{ const f=document.createElement('button'); f.dataset.act=d.after; f.hidden=true; document.body.appendChild(f); f.click(); f.remove(); },0); break; }
     render(false); toast(d.id?'Logbuch gesichert':'Logbuch angelegt'); break; }
   case 'bk-del': { const id=ui.bk.id; S.books=S.books.filter(b=>b.id!==id); ensureBooks(S); save(); if(ui.book===id) ui.book=null; ui.sheet=null; ui.bk=null; render(false); toast('Logbuch gelöscht'); break; }
-  case 'scan-tz': { syncScan(); ui.scan.tz=v; S.settings.scanTz=v; save(); if(ui.scan.rows) ui.scan.rows.forEach(r=>{ const was=r.dup; markDup(r); if(r.dup&&!was) r.on=false; }); rr(); break; }
+  case 'scan-tz': { syncScan(); ui.scan.tz=v; S.settings.scanTz=v; save(); if(ui.scan.rows) { ui.scan.rows.forEach(reDup); checkDates(); } rr(); break; }
   case 'scan-all': syncScan(); ui.scan.rows.forEach(r=>{ if(ui.scan.page==null||r.grp===ui.scan.page) r.on=v==='1'&&!r.dup; }); rr(); break;
   case 'edit': ui.draft=JSON.parse(JSON.stringify(S.flights.find(x=>x.id===ui.id))); if(!ui.draft.type) ui.draft.type=realType(acOf(ui.draft.reg)); if(!isUtcAt(ui.draft.dep)) ui.draft.date=locDate(ui.draft.date,ui.draft.out,ui.draft.dep); ui.fx=new Set(); ui.draftInit=null; go({view:'form'}); break;
   case 'delete': ui.askDelete=true; rr(); break;
@@ -2788,6 +2882,7 @@ document.addEventListener('click',async e=>{
   case 'spic': syncDraft(); ui.draft.fn=ui.draft.fn==='SPIC'?'PIC':'SPIC'; S.settings.lastPic=ui.draft.fn; save(); rr(); break;
   case 'pf': syncDraft(); ui.draft.pf=v; rr(); break;
   case 'all-night': syncDraft(); ui.draft.night=blockMin(ui.draft)||0; rr(); break;
+  case 'all-instr': { syncDraft(); const m=flightMin(ui.draft); if(!m) toast('Trag zuerst Off-Block und On-Block ein.'); else { ui.draft.instr=m; $('#f-instr').value=durIn(m); } break; }
   case 'all-ifr': syncDraft(); ui.draft.ifr=blockMin(ui.draft)||0; rr(); break;
   case 'step': { syncDraft(); const k=el.dataset.k,d=+el.dataset.d;
     if(k.startsWith('stop:')){ const s=ui.draft.stops[+k.slice(5)]; s.n=Math.max(1,s.n+d); } else if(k.startsWith('app:')){ const a=ui.draft.apps, t=k.slice(4); a[t]=(a[t]||0)+d; if(a[t]<=0) delete a[t]; } else ui.draft[k]=Math.max(0,(+ui.draft[k]||0)+d); rr(); break; }
@@ -2814,7 +2909,7 @@ document.addEventListener('click',async e=>{
     if(!ui.sure){ const w=[], bm=blockMin(d); if(d.date>addDays(todayIso(),1)) w.push('Das Datum liegt in der Zukunft: '+dmid(d.date)+'.'); if(bm>840) w.push('Der Flug dauert '+durIn(bm)+'. Sind Off-Block und On-Block vertauscht?');
       const rel=t=>{ const a=hmToMin(d.out),x=hmToMin(t); return a==null||x==null?null:((x-a)%1440+1440)%1440; }, a=rel(d.to), b=rel(d.ldt); if((a!=null&&a>bm)||(b!=null&&b>bm)||(a!=null&&b!=null&&a>b)) w.push('Start und Landung liegen nicht zwischen Off-Block und On-Block.');
       if(w.length){ ui.ask={t:'Stimmt das so?',x:w.map(esc).join('<br>'),b:'Trotzdem sichern',soft:true,go:()=>{ ui.sure=true; render(false); document.querySelector('[data-act="save-flight"]').click(); }}; rr(); break; } } ui.sure=false;
-    delete d.crewWas; const shown=d.date; if(!isUtcAt(d.dep)) d.date=utcDate(d.date,d.out,d.dep); let oldId=null; const isNew=!d.id, undo={fl:[...S.flights],ac:S.aircraft.map(a=>({...a}))};
+    delete d.crewWas; const shown=d.date; if(!isUtcAt(d.dep)) d.date=utcDate(d.date,d.out,d.dep); let oldId=null; const isNew=!d.id, undo={fl:[...S.flights],ac:S.aircraft.map(a=>({...a}))}; if(isNew){ delete S.settings.fnNext; delete S.settings.fnFrom; if(!fieldOn('pf')) d.pf=''; }
     { const a=acOf(d.reg); if(!a) S.aircraft.push({reg:d.reg,type:d.type||NOTYPE,photo:''}); else if(d.type&&a.type!==d.type) a.type=d.type; }
     if(!d.type) d.type=realType(acOf(d.reg));
     if(!d.book) d.book=S.activeBook;
@@ -2838,7 +2933,8 @@ document.addEventListener('click',async e=>{
   case 'wh-mode': { const w=ui.wheel; if(w.mode===v) break; if(v==='LT'&&!tzKnown(w.ap)){ toast('Die Zeitzone von '+w.ap+' ist nicht hinterlegt. Bitte in UTC eintragen.'); break; } const off=tzOffset(tzOf(w.ap),wObj().date); let cur=w.h*60+w.m+(v==='LT'?off:-off); cur=((cur%1440)+1440)%1440; w.mode=v; w.h=Math.floor(cur/60); w.m=cur%60; rr(); break; }
   case 'merge-set': S.settings.merge=v==='on'; save(); rr(); break;
   case 'remind': S.settings.remind=+v; save(); rr(); break;
-  case 'role': S.profile.role=v; if(!ROLES[v].lics.includes(S.profile.lic)) S.profile.lic=ROLES[v].lics[v==='student'?1:0]; if(v==='pro') S.profile.medical.cls='1'; save(); rr(); break;
+  case 'role': if(S.profile.role===v) break; setRole(v); save(); rr(); toast('Eingabefelder angepasst: '+layName()); break;
+  case 'job': if(layKey()===v) break; { const o=layKey(); S.profile.job=v; fnSwitch(o); } save(); rr(); if(S.onboarded) toast('Eingabefelder angepasst: '+layName()); break;
   case 'lic': S.profile.lic=v; if(!S.profile.medical.exp) S.profile.medical.cls=v==='LAPL'?'LAPL':v==='PPL'?'2':'1'; save(); rr(); break;
   case 'medcls': S.profile.medical.cls=v; save(); rr(); break;
   case 'add-lic': S.profile.licenses.push({id:'l'+Date.now(),t:v,exp:'',lab:''}); save(); rr(); break;
@@ -2854,12 +2950,11 @@ document.addEventListener('click',async e=>{
   case 'ask-no': if(e.target===el) closeSheet(); break;
   case 'ask-cancel': closeSheet(); break;
   case 'ask-backup': backupSave(); break;
+  case 'ask-alt': { const f=ui.ask.alt.go; ui.ask=null; f(); break; }
   case 'ask-yes': { const f=ui.ask.go; ui.ask=null; f(); break; }
   case 'sample-off': dropSample(); save(); ui.open=null; render(); toast('Beispiele entfernt'); break;
   case 'reset-empty': { const n=ownFlights().length, go1=()=>{ Object.assign(S,{aircraft:[],flights:[],airports:{},books:[],activeBook:null,carry:null,sample:false}); ui.book=null; ui.hist=[]; save(); ui.tab='home'; ui.view=null; ui.psub=null; ui.open=null; render(); toast('Leeres Logbuch'); };
     askFirst({t:n?(n===1?'1 Flug':n+' Flüge')+' löschen?':'Logbuch leeren?',x:'Flüge, Flugzeuge, Logbücher und Übertrag werden von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.',b:'Alles löschen',backup:n>0,go:go1}); break; }
-  case 'reset-sample': { const n=ownFlights().length, go1=()=>{ Object.assign(S,sampleData(),{sample:true,carry:null,books:[],activeBook:null}); ui.book=null; ui.hist=[]; save(); ui.tab='home'; ui.view=null; ui.psub=null; ui.open=null; render(); toast('Beispieldaten geladen'); };
-    if(!n) go1(); else askFirst({t:nFl(n)+' ersetzen?',x:'Die Beispieldaten ersetzen dein Logbuch auf diesem Gerät.',b:'Ersetzen',backup:true,go:go1}); break; }
   case 'restart-ob': S.onboarded=false; ui.step=0; save(); render(); break;
   case 'ob-next': { const n=$('#ob-name'),h=$('#ob-home'); if(n) S.profile.name=n.value.trim(); if(h) S.profile.home=resolveIcao(h.value); ui.step++; save(); render(); break; }
   case 'ob-back': ui.step=Math.max(0,ui.step-1); render(); break;
@@ -2867,8 +2962,8 @@ document.addEventListener('click',async e=>{
   case 'ob-book': { const n=$('#ob-bname'), b=ui.obBook; b.name=((n&&n.value)||b.name||'').trim()||'Mein Logbuch'; S.books=S.books||[];
     if(S.books[0]) Object.assign(S.books[0],{name:b.name,cover:b.cover,fmt:b.fmt}); else S.books.push({id:'b'+Date.now(),name:b.name,cover:b.cover,fmt:b.fmt,rows:12,cap:0,cont:true,closed:false});
     S.activeBook=S.books[0].id; ui.step++; save(); render(); break; }
-  case 'ob-role': { S.profile.role=v; const r=ROLES[v]; if(!r.lics.includes(S.profile.lic)) S.profile.lic=r.lics[v==='student'?1:0]; S.profile.medical.cls=S.profile.lic==='LAPL'?'LAPL':S.profile.lic==='PPL'?'2':'1'; rr(); break; }
-  case 'ob-finish': if(v==='keep'){} else if(v==='sample') Object.assign(S,sampleData(),{sample:true}); else if(v==='prev') Object.assign(S,S.prev,{sample:false}); else Object.assign(S,{aircraft:[],flights:[],airports:{},books:[],activeBook:null,sample:false});
+  case 'ob-role': { setRole(v); rr(); break; }
+  case 'ob-finish': if(v==='prev') Object.assign(S,S.prev,{sample:false}); else if(S.sample) dropSample();
     delete S.prev; S.onboarded=true; ui.tab='home'; ui.view=null; save(); render(); break;
   case 'pick': { if(ui.view==='form') syncDraft(); const tg=el.dataset.target; let cur='',label='';
     if(tg==='flight') cur=ui.draft.date; else if(tg==='carry'){ cur=(S.carry&&S.carry.date)||''; label='Übertrag'; } else if(tg==='med'){ cur=S.profile.medical.exp; label='Medical'; } else { const l=S.profile.licenses.find(x=>'lic:'+x.id===tg); if(!l) return; cur=l.exp; label=LICTYPES[l.t].l; }
